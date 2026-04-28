@@ -45,10 +45,43 @@
 
         .subtitle {
             font-size: 20px;
-            margin-bottom: 40px;
+            margin-bottom: 20px;
             color: #ccc;
         }
 
+        /* SEARCH BAR */
+        .search-bar {
+            width: 100%;
+            max-width: 420px;
+            margin: 0 auto 40px auto;
+            display: flex;
+            align-items: center;
+            background: #1c1c1c;
+            border-radius: 12px;
+            padding: 10px 15px;
+            gap: 10px;
+            transition: 0.2s;
+        }
+
+        .search-bar:focus-within {
+            background: #222;
+            transform: scale(1.02);
+        }
+
+        .search-bar i {
+            color: #888;
+        }
+
+        .search-bar input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        /* GAME GRID */
         #games-container {
             display: flex;
             flex-wrap: wrap;
@@ -87,41 +120,65 @@
 
 <body>
 
-    <div id="sidebar"></div>
+<div id="sidebar"></div>
 
-    <div id="main">
-        <div class="hero">
-            <h1>GAMES</h1>
-            <div class="subtitle">Pick something to play</div>
+<div id="main">
+    <div class="hero">
+        <h1>GAMES</h1>
+        <div class="subtitle">Pick something to play</div>
 
-            <div id="games-container"></div>
+        <!-- SEARCH BAR -->
+        <div class="search-bar">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="searchInput" placeholder="Search games...">
         </div>
+
+        <div id="games-container"></div>
     </div>
+</div>
 
-    <script>
-        fetch("games.json")
-        .then(res => res.json())
-        .then(data => {
-            data.sort((a, b) => a.place - b.place);
+<script>
+    let gamesData = [];
 
-            const container = document.getElementById("games-container");
+    fetch("games.json")
+    .then(res => res.json())
+    .then(data => {
+        gamesData = data;
+        renderGames(data);
+    })
+    .catch(err => console.error("Error loading Games File:", err));
 
-            data.forEach(item => {
-                const card = document.createElement("div");
-                card.className = "game-card";
-                card.onclick = () => window.location.href = item.url;
+    function renderGames(data) {
+        const container = document.getElementById("games-container");
+        container.innerHTML = "";
 
-                card.innerHTML = `
-                    <img src="${item.img}" class="game-img">
-                    <div class="game-title">${item.game}</div>
-                `;
+        data.sort((a, b) => a.place - b.place);
 
-                container.appendChild(card);
-            });
-        })
-        .catch(err => console.error("Error loading Games File:", err));
-    </script>
+        data.forEach(item => {
+            const card = document.createElement("div");
+            card.className = "game-card";
+            card.onclick = () => window.location.href = item.url;
 
-    <script src="frame.js"></script>
+            card.innerHTML = `
+                <img src="${item.img}" class="game-img">
+                <div class="game-title">${item.game}</div>
+            `;
+
+            container.appendChild(card);
+        });
+    }
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+        const value = e.target.value.toLowerCase();
+
+        const filtered = gamesData.filter(game =>
+            game.game.toLowerCase().includes(value)
+        );
+
+        renderGames(filtered);
+    });
+</script>
+
+<script src="frame.js"></script>
 </body>
 </html>
