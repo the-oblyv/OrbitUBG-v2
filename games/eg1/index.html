@@ -1,96 +1,78 @@
 <!DOCTYPE html>
-<html style="width:100%;height:100%;background-color:black;">
-    <head>
-        <meta charset="UTF-8">
-        <meta http-equiv="origin-trial" content="ArNPSFm7gVG988ErBulTuZ21VM9sMvN4G90SgXXCOOzf2rbY0PLmI/DYkgEiEZZxC3zIqUIf3NInHkZoSvutyAIAAAB7eyJvcmlnaW4iOiJodHRwczovL2VhZ2xlcmNyYWZ0LmNvbTo0NDMiLCJmZWF0dXJlIjoiV2ViQXNzZW1ibHlKU1Byb21pc2VJbnRlZ3JhdGlvbiIsImV4cGlyeSI6MTc0NDY3NTIwMCwiaXNTdWJkb21haW4iOnRydWV9">
-        <meta http-equiv="origin-trial" content="A6nEkkcO9G/wqamPSME1dPmkGL/GvlLLPuW8lI1WBBHX/LCCvJdNYA/nicSPw/9kLEqq9QVv4g0SQL/xdbU8p2oAAAB7eyJvcmlnaW4iOiJodHRwczovL2VhZ2xlcmNyYWZ0LmNvbTo0NDMiLCJmZWF0dXJlIjoiV2ViQXNzZW1ibHlKU1Byb21pc2VJbnRlZ3JhdGlvbiIsImV4cGlyeSI6MTczODEzNTMwNCwiaXNTdWJkb21haW4iOnRydWV9">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0">
-        <title>
-            Minecraft 1.12.2
-        </title>
-        <script type="text/javascript">
-            window.addEventListener("load", function() {
-                if((typeof WebAssembly !== "undefined") && (typeof WebAssembly.Suspending !== "undefined")) {
-                    try {
-                        if("true" === window.localStorage.getItem("hideEaglerWASMAvailable")) {
-                            return;
-                        }
-                    }catch(ex) {
-                    }
-                    var el = document.getElementById("eaglerWASMAvailable");
-                    var chkbox = document.getElementById("eaglerWASMAvailableDontShow");
-                    function handleDontShow() {
-                        if(chkbox.checked) {
-                            try {
-                                window.localStorage.setItem("hideEaglerWASMAvailable", "true");
-                            }catch(ex) {
-                            }
-                        }
-                    }
-                    el.style.display = "block";
-                    document.getElementById("eaglerWASMAvailableYes").addEventListener("click", function() {
-                        handleDontShow();
-                        document.location.href = "https://eaglercraft.com/mc/1.12.2-wasm/";
-                    });
-                    document.getElementById("eaglerWASMAvailableNo").addEventListener("click", function() {
-                        handleDontShow();
-                        el.style.display = "none";
-                    });
-                }   
-            });
-        </script>
-        <script type="text/javascript">
-            window.disableUserscripts = true;
-            window.__eaglercraftLoaderClient = {
-	            container: "game_frame",
-	            name: "Eaglercraft 1.12",
-	            file: "net.peytonplayz585.eaglercraft.v1_12.client",
-	            cid: "bafybeidrnchyech7b26rqhm3tayt7p6mxvl23lzd4f5mcyqda7hbrzyal4",
-	            path: "",
-	            download: "https://cdn.jsdelivr.net/gh/genizy/mc@main/data/1.12.2.gz",
-	            dlSize: 15601341,
-	            gzip: true
-            };
-        </script>
-        <script type="text/javascript" src="https://cdn.jsdelivr.net/gh/genizy/mc@main/shared/loader.js">
-        </script>
-        <link type="image/png" rel="shortcut icon" href="https://cdn.jsdelivr.net/gh/genizy/mc@main/shared/game.png" />
-    </head>
-    <body style="margin:0px;width:100%;height:100%;overflow:hidden;background-color:white;">
-        <div id="eaglerWASMAvailable" style="display:none;position:absolute;left:0px;top:0px;right:0px;z-index:1000;">
-            <div style="margin:auto;max-width:650px;">
-                <div style="margin:20px;border:5px double black;padding:10px;background-color:white;text-align:center;font-family:sans-serif;font-size:1.2em;">
-                    <h3>
-                        Eaglercraft WebAssembly GC Is Supported On Your Browser, Would You Like To Try It?
-                    </h3>
-                    <p>
-                        The New Variant Of Eaglercraft Gets Almost 
-                        <b>
-                            2x The FPS
-                        </b>
-                        , However It May Crash If Your Device Doesn't Lave A Lot Of Memory
-                    </p>
-                    <p>
-                        Your Existing Singleplayer Worlds Will Be Available
-                    </p>
-                    <h4>
-                        <input type="checkbox" style="zoom:1.5;" id="eaglerWASMAvailableDontShow">
-                        Do Not Show Again
-                    </h4>
-                    <p>
-                        <button id="eaglerWASMAvailableYes" style="zoom:1.5;">
-                            Switch To WebAssembly Version
-                        </button>
-                    </p>
-                    <p>
-                        <button id="eaglerWASMAvailableNo" style="zoom:1.5;">
-                            Keep Using JavaScript Version
-                        </button>
-                    </p>
-                </div>
-            </div>
-        </div>
-        <div id="game_frame" style="width:100%;height:100%;">
-        </div>
-    </body>
+<html>
+<head>
+  <title>EaglercraftX</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    /* Sayfa ve oyun çerçevesi için temel düzenlemeler */
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden; /* Sayfanın gereksiz kaymasını engeller */
+    }
+
+    #game_frame {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #000; /* Arka plan rengi, isteğe bağlı */
+    }
+  </style>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/gh/bubbls/loltheygotbannedfromjsdelivr@38f40924ae70b843f3d4d0a5dc3d6ba13ca3a461/classes.min.js"></script>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/gh/bubbls/loltheygotbannedfromjsdelivr@38f40924ae70b843f3d4d0a5dc3d6ba13ca3a461/fix-webm-duration.js"></script>
+  <script type="text/javascript">
+    window.addEventListener('load', function () {
+      window.focus();
+      document.body.addEventListener('click', function (e) {
+        window.focus();
+      }, false);
+    });
+
+    window.addEventListener("load", () => {
+      if (document.location.href.startsWith("file:")) {
+        console.warn("HTTP required. Do not open this file locally, run it via a local HTTP server.");
+      } else {
+        // Default configuration for EaglercraftX
+        if (!window.eaglercraftXOpts) {
+          window.eaglercraftXOpts = {
+            container: "game_frame",
+            assetsURI: "https://cdn.jsdelivr.net/gh/bubbls/loltheygotbannedfromjsdelivr@38f40924ae70b843f3d4d0a5dc3d6ba13ca3a461/assets.epk",
+            localesURI: "lang/",
+            servers: [
+              { addr: "wss://mc.arch.lol/", name: "ArchMC" },
+              { addr: "wss://mc.asspixel.net", name: "AssPixel" },
+              { addr: "wss://sus.shhnowisnottheti.me", name: "Ayunboom" },
+              { addr: "wss://aeon-network.net/1.8", name: "Aeon" },
+              { addr: "wss://zentic.org/", name: "Zentic" }
+            ]
+          };
+        }
+        // Ensure container element exists
+        let container = document.querySelector(`#${window.eaglercraftXOpts.container}`);
+        if (!container) {
+          console.error("Container element not found. Creating a default one.");
+          container = document.createElement("div");
+          container.id = window.eaglercraftXOpts.container;
+          document.body.appendChild(container);
+        }
+        try {
+          main();
+        } catch (error) {
+          console.error("Error starting EaglercraftX:", error);
+        }
+      }
+    });
+  </script>
+</head>
+<body>
+  <!-- Ensure essential DOM elements exist -->
+  <div id="game_frame"></div>
+  <div class="_eaglercraftX_wrapper_element"></div>
+  <div id="_eaglercraftX_crashReason" style="display:none;"></div>
+  <div id="_eaglercraftX_crashUserAgent" style="display:none;"></div>
+</body>
 </html>
