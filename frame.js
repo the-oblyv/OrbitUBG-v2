@@ -26,7 +26,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 <a href="math.html" class="sidebar-btn">
                     <i class="fa-solid fa-gamepad"></i>
-                    <span class="label">Games</span>
+                    <span class="label">Gαmes</span>
                 </a>
 
                 <a href="science.html" class="sidebar-btn">
