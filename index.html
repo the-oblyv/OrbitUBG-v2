@@ -5,7 +5,7 @@
   <title>OrbitUBG v2</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="icon" href="/orbit.png">
+  <link rel="icon" href="/orbit.svg">
 
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-7SV03ZXJ9R"></script>
   <script>
@@ -24,7 +24,6 @@
       padding: 20px;
     }
 
-    /* Sidebar overlay (does NOT affect layout) */
     #sidebar {
       position: fixed;
       top: 0;
@@ -38,7 +37,6 @@
       transition: transform 0.2s ease;
     }
 
-    /* Hide if empty (before frame.js loads) */
     #sidebar:empty {
       transform: translateX(-100%);
     }
@@ -112,7 +110,7 @@
   <div id="sidebar"></div>
 
   <main class="hero">
-    <img src="/orbit.png" alt="Orbit Logo" class="logo">
+    <img src="/orbit.svg" alt="Orbit Logo" class="logo">
     <h1>ORBIT <span class="v2">V2</span></h1>
 
     <p class="subtitle">
@@ -149,6 +147,7 @@ document.getElementById("aboutBlankBtn").addEventListener("click", () => {
         <html>
         <head>
             <title>OrbitUBG</title>
+            <link rel="icon" href="${url}/orbit.svg">
             <style>
                 html, body {
                     margin: 0;
