@@ -6,69 +6,176 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <link rel="icon" href="/orbit.svg">
-<link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #111;
+    color: #fff;
+    margin: 0;
+}
+
+#main {
+    margin-left: 180px;
+    padding: 20px;
+    transition: margin-left 0.2s ease;
+}
+
+#sidebar.collapsed ~ #main {
+    margin-left: 60px;
+}
+
+.page {
+    max-width: 800px;
+    margin: 50px auto;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.settings {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.setting {
+    background: #1c1c1c;
+    padding: 15px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.setting-title {
+    font-weight: bold;
+}
+
+.setting-desc {
+    font-size: 12px;
+    color: #aaa;
+    margin-top: 3px;
+}
+
+.setting-input {
+    margin-top: 8px;
+    width: 100%;
+    max-width: 250px;
+    padding: 8px;
+    border-radius: 8px;
+    border: none;
+    outline: none;
+    background: #222;
+    color: #fff;
+}
+
+.switch {
+    position: relative;
+    width: 52px;
+    height: 30px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    inset: 0;
+    background: #222;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: 0.25s cubic-bezier(.4,0,.2,1);
+}
+
+.slider:before {
+    content: "";
+    position: absolute;
+    height: 22px;
+    width: 22px;
+    left: 4px;
+    top: 4px;
+    background: #fff;
+    border-radius: 50%;
+    transition: 0.25s cubic-bezier(.4,0,.2,1);
+    box-shadow: 0 2px 6px rgba(0,0,0,.4);
+}
+
+.switch input:checked + .slider {
+    background: #967BB6;
+    box-shadow: 0 0 10px rgba(150,123,182,0.4);
+}
+
+.switch input:checked + .slider:before {
+    transform: translateX(22px);
+}
+</style>
 </head>
 
 <body>
 
 <div id="sidebar"></div>
 
-<main class="page">
+<div id="main">
+<div class="page">
 
-    <h1>Settings</h1>
+<h1>Settings</h1>
 
-    <div class="settings">
+<div class="settings">
 
-        <div class="setting">
-            <div>
-                <div class="setting-title">Cloak Mode</div>
-                <div class="setting-desc">Hide Orbit with a fake title + icon</div>
-            </div>
-
-            <label class="switch">
-                <input type="checkbox" id="cloakToggle">
-                <span class="slider"></span>
-            </label>
+    <div class="setting">
+        <div>
+            <div class="setting-title">Cloak Mode</div>
+            <div class="setting-desc">Hide Orbit with fake title + icon</div>
         </div>
-
-        <div class="setting">
-            <div style="width:100%">
-                <div class="setting-title">Cloak Title</div>
-                <input class="setting-input" id="cloakTitleInput" placeholder="Google Classroom">
-            </div>
-        </div>
-
-        <div class="setting">
-            <div style="width:100%">
-                <div class="setting-title">Cloak Favicon</div>
-                <input class="setting-input" id="cloakIconInput" placeholder="favicon URL">
-            </div>
-        </div>
-
-        <div class="setting">
-            <div>
-                <div class="setting-title">Panic Key</div>
-                <div class="setting-desc">Press key to instantly leave</div>
-            </div>
-
-            <label class="switch">
-                <input type="checkbox" id="panicToggle">
-                <span class="slider"></span>
-            </label>
-        </div>
-
-        <div class="setting">
-            <div style="width:100%">
-                <div class="setting-title">Panic Key Bind</div>
-                <input class="setting-input" id="panicKeyInput" placeholder="Press a key">
-            </div>
-        </div>
-
+        <label class="switch">
+            <input type="checkbox" id="cloakToggle">
+            <span class="slider"></span>
+        </label>
     </div>
 
-</main>
+    <div class="setting">
+        <div style="width:100%">
+            <div class="setting-title">Cloak Title</div>
+            <input id="cloakTitleInput" class="setting-input" placeholder="Google Classroom">
+        </div>
+    </div>
+
+    <div class="setting">
+        <div style="width:100%">
+            <div class="setting-title">Cloak Favicon</div>
+            <input id="cloakIconInput" class="setting-input" placeholder="https://...">
+        </div>
+    </div>
+
+    <div class="setting">
+        <div>
+            <div class="setting-title">Panic Key</div>
+            <div class="setting-desc">Press key to instantly leave</div>
+        </div>
+        <label class="switch">
+            <input type="checkbox" id="panicToggle">
+            <span class="slider"></span>
+        </label>
+    </div>
+
+    <div class="setting">
+        <div style="width:100%">
+            <div class="setting-title">Panic Key Bind</div>
+            <input id="panicKeyInput" class="setting-input" placeholder="Press a key">
+        </div>
+    </div>
+
+</div>
+
+</div>
+</div>
 
 <script src="frame.js"></script>
 <script src="script.js"></script>
