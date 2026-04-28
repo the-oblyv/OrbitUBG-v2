@@ -149,7 +149,7 @@
 
             card.innerHTML = `
                 <img src="${item.img}" class="gm-img">
-                <div class="gm-title">${item.gm}</div>
+                <div class="gm-title">${item.game}</div>
             `;
 
             container.appendChild(card);
@@ -160,7 +160,7 @@
         const value = e.target.value.toLowerCase();
 
         const filtered = gmsData.filter(gm =>
-            gm.gm.toLowerCase().includes(value)
+            gm.game.toLowerCase().includes(value)
         );
 
         renderGms(filtered);
