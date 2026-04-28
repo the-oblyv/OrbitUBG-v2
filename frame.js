@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
     sidebar.innerHTML = `
         <div class="sidebar-inner">
             <div class="sidebar-top">
-                <img src="/orbit.svg" class="sidebar-logo" alt="Orbit Logo">
+                <img src="/orbit.svg" class="sidebar-logo">
                 <button id="sidebarToggle" class="sidebar-toggle">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
@@ -66,6 +66,12 @@ document.addEventListener("DOMContentLoaded", () => {
             width: 100%;
         }
 
+        .sidebar-logo {
+            width: 70px;
+            height: 70px;
+            border-radius: 14px;
+        }
+
         .sidebar-toggle {
             background: #1c1c1c;
             border: none;
@@ -73,19 +79,6 @@ document.addEventListener("DOMContentLoaded", () => {
             padding: 8px;
             border-radius: 8px;
             cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .sidebar-toggle:hover {
-            background: #222;
-        }
-
-        .sidebar-logo {
-            width: 70px;
-            height: 70px;
-            border-radius: 14px;
-            object-fit: cover;
-            transition: 0.2s;
         }
 
         .sidebar-nav {
@@ -105,22 +98,12 @@ document.addEventListener("DOMContentLoaded", () => {
             text-decoration: none;
             background: #1c1c1c;
             transition: 0.2s;
-            font-size: 14px;
-            white-space: nowrap;
-            overflow: hidden;
-        }
-
-        .sidebar-btn i {
-            width: 18px;
-            text-align: center;
         }
 
         .sidebar-btn:hover {
             background: #222;
-            transform: scale(1.03);
         }
 
-        /* COLLAPSED STATE */
         #sidebar.collapsed .label {
             display: none;
         }
@@ -130,8 +113,13 @@ document.addEventListener("DOMContentLoaded", () => {
             height: 40px;
         }
 
-        #sidebar.collapsed .sidebar-btn {
-            justify-content: center;
+        #main {
+            margin-left: 180px;
+            transition: margin-left 0.2s ease;
+        }
+
+        #sidebar.collapsed ~ #main {
+            margin-left: 60px;
         }
     `;
     document.head.appendChild(style);
