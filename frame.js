@@ -28,6 +28,11 @@ document.addEventListener("DOMContentLoaded", () => {
                     <i class="fa-solid fa-gamepad"></i>
                     <span class="label">Games</span>
                 </a>
+
+                <a href="science.html" class="sidebar-btn">
+                    <i class="fa-solid fa-gear"></i>
+                    <span class="label">Settings</span>
+                </a>
             </div>
         </div>
     `;
