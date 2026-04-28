@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>OrbitUBG v2</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="icon" href="/res/orbit.png">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-7SV03ZXJ9R">
+  </script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-7SV03ZXJ9R');
+  </script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #fff;
+      margin: 0;
+      padding: 20px;
+    }
+    .topbar {
+      /* Add styles for topbar if needed */
+    }
+    .menu {
+      /* Add styles for menu if needed */
+    }
+    .hero {
+      text-align: center;
+      margin-top: 50px;
+    }
+    .hero h1 {
+      font-size: 48px;
+      margin-bottom: 20px;
+    }
+    .subtitle {
+      font-size: 24px;
+      margin-bottom: 30px;
+    }
+    .hero-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 20px;
+      border-radius: 12px;
+      text-decoration: none;
+      transition: 0.2s;
+    }
+    .btn.primary {
+      background: #1c1c1c;
+      color: #fff;
+    }
+    .btn.primary:hover {
+      background: #222;
+      transform: scale(1.05);
+    }
+    .btn.secondary {
+      background: #333;
+      color: #fff;
+    }
+    .btn.secondary:hover {
+      background: #444;
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <main class="hero">
+    <h1>ORBIT</h1>
+    <p class="subtitle">
+      Play some games.<br>
+      Be happy again.<br>
+      Get back in Orbit.
+    </p>
+
+    <div class="hero-buttons">
+      <a class="btn primary" href="https://discord.gg/vrG6ynBzDT" target="_blank" rel="noopener">
+        <i class="fa-brands fa-discord"></i> Join Discord
+      </a>
+      <a class="btn secondary" id="aboutBlankBtn"><i class="fa-solid fa-arrow-up-right-from-square"></i>Open in About:Blank</a>
+    </div>
+  </main>
+</body>
+</html>
