@@ -10,13 +10,12 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!sidebar) return;
 
     sidebar.innerHTML = `
+        <button id="sidebarToggle" class="sidebar-toggle">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+
         <div class="sidebar-inner">
-            <div class="sidebar-top">
-                <img src="/orbit.svg" class="sidebar-logo" alt="Orbit Logo">
-                <button id="sidebarToggle" class="sidebar-toggle">
-                    <i class="fa-solid fa-bars"></i>
-                </button>
-            </div>
+            <img src="/orbit.svg" class="sidebar-logo" alt="Orbit Logo">
 
             <div class="sidebar-nav">
                 <a href="/" class="sidebar-btn">
@@ -37,35 +36,17 @@ document.addEventListener("DOMContentLoaded", () => {
         #sidebar {
             width: 180px;
             transition: width 0.2s ease;
+            position: relative;
         }
 
         #sidebar.collapsed {
             width: 60px;
         }
 
-        .sidebar-inner {
-            display: flex;
-            flex-direction: column;
-            height: 100%;
-            padding: 15px 8px;
-        }
-
-        .sidebar-top {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-
-        .sidebar-logo {
-            width: 70px;
-            height: 70px;
-            border-radius: 14px;
-            object-fit: cover;
-        }
-
         .sidebar-toggle {
+            position: absolute;
+            top: 10px;
+            right: 10px;
             background: #1c1c1c;
             border: none;
             color: #fff;
@@ -73,13 +54,30 @@ document.addEventListener("DOMContentLoaded", () => {
             border-radius: 8px;
             cursor: pointer;
             transition: 0.2s;
+            z-index: 10;
         }
 
         .sidebar-toggle:hover {
             background: #222;
         }
 
+        .sidebar-inner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 8px;
+        }
+
+        .sidebar-logo {
+            width: 70px;
+            height: 70px;
+            border-radius: 14px;
+            object-fit: cover;
+            margin-bottom: 25px;
+        }
+
         .sidebar-nav {
+            width: 100%;
             display: flex;
             flex-direction: column;
             gap: 10px;
@@ -120,8 +118,17 @@ document.addEventListener("DOMContentLoaded", () => {
     document.head.appendChild(style);
 
     const toggleBtn = document.getElementById("sidebarToggle");
+    const icon = toggleBtn.querySelector("i");
 
     toggleBtn.addEventListener("click", () => {
         sidebar.classList.toggle("collapsed");
+
+        if (sidebar.classList.contains("collapsed")) {
+            icon.classList.remove("fa-xmark");
+            icon.classList.add("fa-bars");
+        } else {
+            icon.classList.remove("fa-bars");
+            icon.classList.add("fa-xmark");
+        }
     });
 });
