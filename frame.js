@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
     sidebar.innerHTML = `
         <div class="sidebar-inner">
             <div class="sidebar-top">
-                <img src="/orbit.png" class="sidebar-logo" alt="Orbit Logo">
+                <img src="/orbit.svg" class="sidebar-logo" alt="Orbit Logo">
                 <button id="sidebarToggle" class="sidebar-toggle">
                     <i class="fa-solid fa-bars"></i>
                 </button>
