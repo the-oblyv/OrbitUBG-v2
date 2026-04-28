@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Games | OrbitUBG v2</title>
-    <link rel="icon" type="image/x-icon" href="orbit.png" />
+    <link rel="icon" type="image/x-icon" href="orbit.svg" />
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-7SV03ZXJ9R"></script>
     <script>
@@ -21,20 +21,17 @@
             margin: 0;
         }
 
-        /* Layout wrapper */
         #layout {
             display: flex;
             min-height: 100vh;
         }
 
-        /* Sidebar (will be filled by frame.js) */
         #sidebar {
             width: 220px;
             background: #0d0d0d;
             flex-shrink: 0;
         }
 
-        /* Main content */
         #main {
             flex: 1;
             padding: 20px;
@@ -74,7 +71,6 @@
             margin-top: 5px;
         }
 
-        /* If sidebar is empty, collapse it automatically */
         #sidebar:empty {
             width: 0;
         }
@@ -114,7 +110,6 @@
         .catch(err => console.error("Error loading Games File:", err));
     </script>
 
-    <!-- Sidebar loader -->
     <script src="frame.js"></script>
 </body>
 </html>
