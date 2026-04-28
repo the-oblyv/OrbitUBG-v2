@@ -10,22 +10,23 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!sidebar) return;
 
     sidebar.innerHTML = `
-        <button id="sidebarToggle" class="sidebar-toggle">
-            <i class="fa-solid fa-xmark"></i>
-        </button>
-
         <div class="sidebar-inner">
-            <img src="/orbit.svg" class="sidebar-logo" alt="Orbit Logo">
+            <div class="sidebar-top">
+                <img src="/orbit.svg" class="sidebar-logo" alt="Orbit Logo">
+                <button id="sidebarToggle" class="sidebar-toggle">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
 
             <div class="sidebar-nav">
                 <a href="/" class="sidebar-btn">
                     <i class="fa-solid fa-house"></i>
-                    <span>Home</span>
+                    <span class="label">Home</span>
                 </a>
 
                 <a href="math.html" class="sidebar-btn">
                     <i class="fa-solid fa-gamepad"></i>
-                    <span>Games</span>
+                    <span class="label">Games</span>
                 </a>
             </div>
         </div>
@@ -33,10 +34,39 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const style = document.createElement("style");
     style.innerHTML = `
+        #sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 180px;
+            background: #0d0d0d;
+            transition: width 0.2s ease;
+            overflow: hidden;
+            z-index: 1000;
+        }
+
+        #sidebar.collapsed {
+            width: 60px;
+        }
+
+        .sidebar-inner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px 8px;
+        }
+
+        .sidebar-top {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
         .sidebar-toggle {
-            position: absolute;
-            top: 10px;
-            right: 10px;
             background: #1c1c1c;
             border: none;
             color: #fff;
@@ -44,18 +74,10 @@ document.addEventListener("DOMContentLoaded", () => {
             border-radius: 8px;
             cursor: pointer;
             transition: 0.2s;
-            z-index: 1001;
         }
 
         .sidebar-toggle:hover {
             background: #222;
-        }
-
-        .sidebar-inner {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 20px 8px;
         }
 
         .sidebar-logo {
@@ -63,7 +85,7 @@ document.addEventListener("DOMContentLoaded", () => {
             height: 70px;
             border-radius: 14px;
             object-fit: cover;
-            margin-bottom: 25px;
+            transition: 0.2s;
         }
 
         .sidebar-nav {
@@ -84,6 +106,8 @@ document.addEventListener("DOMContentLoaded", () => {
             background: #1c1c1c;
             transition: 0.2s;
             font-size: 14px;
+            white-space: nowrap;
+            overflow: hidden;
         }
 
         .sidebar-btn i {
@@ -95,25 +119,38 @@ document.addEventListener("DOMContentLoaded", () => {
             background: #222;
             transform: scale(1.03);
         }
+
+        /* COLLAPSED STATE */
+        #sidebar.collapsed .label {
+            display: none;
+        }
+
+        #sidebar.collapsed .sidebar-logo {
+            width: 40px;
+            height: 40px;
+        }
+
+        #sidebar.collapsed .sidebar-btn {
+            justify-content: center;
+        }
     `;
     document.head.appendChild(style);
 
     const toggleBtn = document.getElementById("sidebarToggle");
     const icon = toggleBtn.querySelector("i");
 
-    let isOpen = true;
+    let collapsed = false;
 
     toggleBtn.addEventListener("click", () => {
-        isOpen = !isOpen;
+        collapsed = !collapsed;
+        sidebar.classList.toggle("collapsed", collapsed);
 
-        if (isOpen) {
-            sidebar.style.transform = "translateX(0)";
-            icon.classList.remove("fa-bars");
-            icon.classList.add("fa-xmark");
-        } else {
-            sidebar.style.transform = "translateX(-100%)";
+        if (collapsed) {
             icon.classList.remove("fa-xmark");
             icon.classList.add("fa-bars");
+        } else {
+            icon.classList.remove("fa-bars");
+            icon.classList.add("fa-xmark");
         }
     });
 });
