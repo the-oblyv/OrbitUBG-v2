@@ -57,7 +57,6 @@ document.addEventListener("DOMContentLoaded", () => {
     overflow: hidden;
     z-index: 1000;
     display: flex;
-    flex-direction: column;
 }
 
 #sidebar.collapsed {
@@ -68,33 +67,34 @@ document.addEventListener("DOMContentLoaded", () => {
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding: 15px 8px;
-    transition: padding 0.25s ease;
+    width: 100%;
+    padding: 15px 10px;
+    box-sizing: border-box;
 }
 
+/* TOP */
 .sidebar-top {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
     margin-bottom: 20px;
-    width: 100%;
-    position: relative;
 }
 
+/* LOGO */
 .sidebar-logo {
     width: 70px;
     height: 70px;
     border-radius: 14px;
-    transition: width 0.25s ease, height 0.25s ease, transform 0.25s ease;
+    transition: all 0.25s ease;
 }
 
 #sidebar.collapsed .sidebar-logo {
     width: 40px;
     height: 40px;
-    transform: scale(0.95);
 }
 
+/* TOGGLE */
 .sidebar-toggle {
     position: absolute;
     top: 0;
@@ -102,18 +102,19 @@ document.addEventListener("DOMContentLoaded", () => {
     background: #1c1c1c;
     border: none;
     color: #fff;
-    padding: 6px;
+    padding: 6px 7px;
     border-radius: 8px;
     cursor: pointer;
-    transition: background 0.2s ease, transform 0.2s ease;
+    transition: 0.2s;
 }
 
 .sidebar-toggle:hover {
     background: #222;
-    transform: scale(1.1);
 }
 
-.sidebar-nav {
+/* NAV */
+.sidebar-nav,
+.sidebar-bottom {
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -121,56 +122,53 @@ document.addEventListener("DOMContentLoaded", () => {
 
 .sidebar-bottom {
     margin-top: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
 }
 
+/* BUTTON */
 .sidebar-btn {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 10px;
+    padding: 10px 12px;
     border-radius: 10px;
     color: #fff;
     text-decoration: none;
     background: #1c1c1c;
-    transition: background 0.2s ease, transform 0.2s ease, padding 0.25s ease, gap 0.25s ease;
-    overflow: hidden;
+    transition: all 0.25s ease;
 }
 
+/* ICON */
+.sidebar-btn i {
+    width: 20px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+/* HOVER */
 .sidebar-btn:hover {
     background: #222;
     transform: translateX(3px);
 }
 
-.sidebar-btn i {
-    min-width: 18px;
-    text-align: center;
-    transition: transform 0.25s ease;
+/* LABEL */
+.label {
+    white-space: nowrap;
+    transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
+/* COLLAPSED STATE */
 #sidebar.collapsed .sidebar-btn {
     justify-content: center;
     padding: 10px 0;
-    gap: 0;
-}
-
-#sidebar.collapsed .sidebar-btn i {
-    transform: scale(1.1);
-}
-
-.label {
-    transition: opacity 0.2s ease, transform 0.2s ease;
-    white-space: nowrap;
 }
 
 #sidebar.collapsed .label {
     opacity: 0;
-    transform: translateX(-10px);
+    transform: translateX(-8px);
     pointer-events: none;
 }
 
+/* MAIN SHIFT */
 #main {
     margin-left: 180px;
     transition: margin-left 0.25s ease;
@@ -179,7 +177,7 @@ document.addEventListener("DOMContentLoaded", () => {
 #sidebar.collapsed ~ #main {
     margin-left: 60px;
 }
-`;
+    `;
     document.head.appendChild(style);
 
     const toggleBtn = document.getElementById("sidebarToggle");
