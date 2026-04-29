@@ -68,7 +68,7 @@ document.addEventListener("DOMContentLoaded", () => {
     height: 100%;
     display: flex;
     flex-direction: column;
-    padding: 15px 8px;
+    padding: 12px 8px;
     box-sizing: border-box;
 }
 
@@ -76,18 +76,17 @@ document.addEventListener("DOMContentLoaded", () => {
 .sidebar-top {
     position: relative;
     display: flex;
-    flex-direction: column;
+    justify-content: center;
     align-items: center;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
 }
 
 /* LOGO */
 .sidebar-logo {
-    width: 70px;
-    height: 70px;
+    width: 62px;
+    height: 62px;
     border-radius: 14px;
     transition: all 0.25s ease;
-    flex-shrink: 0;
 }
 
 #sidebar.collapsed .sidebar-logo {
@@ -95,17 +94,18 @@ document.addEventListener("DOMContentLoaded", () => {
     height: 40px;
 }
 
-/* TOGGLE */
+/* TOGGLE (FIXED - NO MORE OVERLAP) */
 .sidebar-toggle {
     position: absolute;
-    top: 0;
-    right: 0;
+    top: -6px;
+    right: -2px;
     background: #1c1c1c;
     border: none;
     color: white;
-    padding: 6px 7px;
+    padding: 5px 6px;
     border-radius: 8px;
     cursor: pointer;
+    font-size: 12px;
     transition: 0.2s;
 }
 
@@ -113,62 +113,57 @@ document.addEventListener("DOMContentLoaded", () => {
     background: #222;
 }
 
-/* NAV BLOCKS */
+/* NAV */
 .sidebar-nav,
 .sidebar-bottom {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
 }
 
-/* push bottom section down */
 .sidebar-bottom {
     margin-top: auto;
 }
 
-/* BUTTONS (IMPORTANT FIX HERE) */
+/* BUTTONS (SMALLER + TIGHTER) */
 .sidebar-btn {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 10px 12px;
+    gap: 10px;
+    padding: 8px 10px;
     border-radius: 10px;
     background: #1c1c1c;
     color: #fff;
     text-decoration: none;
-    transition: all 0.25s ease;
-    overflow: hidden;
-    min-height: 40px;
+    transition: all 0.2s ease;
+    min-height: 36px;
 }
 
-/* ICON LOCKED SIZE (prevents cutoff) */
 .sidebar-btn i {
-    width: 20px;
-    min-width: 20px;
+    width: 18px;
+    min-width: 18px;
     text-align: center;
     flex-shrink: 0;
 }
 
-/* HOVER */
 .sidebar-btn:hover {
     background: #222;
-    transform: translateX(3px);
+    transform: translateX(2px);
 }
 
-/* LABEL ANIMATION */
+/* LABEL */
 .label {
     white-space: nowrap;
     transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-/* COLLAPSED STATE (SAFE VERSION) */
+/* COLLAPSED */
 #sidebar.collapsed .sidebar-btn {
     justify-content: center;
-    padding: 10px 0;
+    padding: 8px 0;
     gap: 0;
 }
 
-/* hide text smoothly */
 #sidebar.collapsed .label {
     opacity: 0;
     transform: translateX(-6px);
