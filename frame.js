@@ -68,7 +68,7 @@ document.addEventListener("DOMContentLoaded", () => {
     height: 100%;
     display: flex;
     flex-direction: column;
-    padding: 12px 8px;
+    padding: 15px 8px;
     box-sizing: border-box;
 }
 
@@ -76,17 +76,18 @@ document.addEventListener("DOMContentLoaded", () => {
 .sidebar-top {
     position: relative;
     display: flex;
-    justify-content: center;
+    flex-direction: column;
     align-items: center;
-    margin-bottom: 16px;
+    margin-bottom: 20px;
 }
 
 /* LOGO */
 .sidebar-logo {
-    width: 62px;
-    height: 62px;
+    width: 70px;
+    height: 70px;
     border-radius: 14px;
     transition: all 0.25s ease;
+    flex-shrink: 0;
 }
 
 #sidebar.collapsed .sidebar-logo {
@@ -94,18 +95,17 @@ document.addEventListener("DOMContentLoaded", () => {
     height: 40px;
 }
 
-/* TOGGLE (FIXED - NO MORE OVERLAP) */
+/* TOGGLE (fixed so it doesn't cover logo) */
 .sidebar-toggle {
     position: absolute;
     top: -6px;
-    right: -2px;
+    right: -6px;
     background: #1c1c1c;
     border: none;
-    color: white;
+    color: #fff;
     padding: 5px 6px;
     border-radius: 8px;
     cursor: pointer;
-    font-size: 12px;
     transition: 0.2s;
 }
 
@@ -125,7 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
     margin-top: auto;
 }
 
-/* BUTTONS (SMALLER + TIGHTER) */
+/* BUTTONS (smaller) */
 .sidebar-btn {
     display: flex;
     align-items: center;
@@ -135,7 +135,8 @@ document.addEventListener("DOMContentLoaded", () => {
     background: #1c1c1c;
     color: #fff;
     text-decoration: none;
-    transition: all 0.2s ease;
+    transition: all 0.25s ease;
+    overflow: hidden;
     min-height: 36px;
 }
 
@@ -148,16 +149,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
 .sidebar-btn:hover {
     background: #222;
-    transform: translateX(2px);
+    transform: translateX(3px);
 }
 
-/* LABEL */
+/* LABEL ANIMATION (unchanged) */
 .label {
     white-space: nowrap;
     transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-/* COLLAPSED */
 #sidebar.collapsed .sidebar-btn {
     justify-content: center;
     padding: 8px 0;
@@ -171,7 +171,7 @@ document.addEventListener("DOMContentLoaded", () => {
     width: 0;
 }
 
-/* MAIN SHIFT */
+/* MAIN SHIFT (unchanged) */
 #main {
     margin-left: 180px;
     transition: margin-left 0.25s ease;
@@ -180,7 +180,7 @@ document.addEventListener("DOMContentLoaded", () => {
 #sidebar.collapsed ~ #main {
     margin-left: 60px;
 }
-    `;
+`;
     document.head.appendChild(style);
 
     const toggleBtn = document.getElementById("sidebarToggle");
