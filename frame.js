@@ -28,6 +28,13 @@ document.addEventListener("DOMContentLoaded", () => {
                     <i class="fa-solid fa-gamepad"></i>
                     <span class="label">Gαmes</span>
                 </a>
+            </div>
+
+            <div class="sidebar-bottom">
+                <a href="partners.html" class="sidebar-btn">
+                    <i class="fa-solid fa-handshake"></i>
+                    <span class="label">Partners</span>
+                </a>
 
                 <a href="science.html" class="sidebar-btn">
                     <i class="fa-solid fa-gear"></i>
@@ -49,6 +56,8 @@ document.addEventListener("DOMContentLoaded", () => {
             transition: width 0.2s ease;
             overflow: hidden;
             z-index: 1000;
+            display: flex;
+            flex-direction: column;
         }
 
         #sidebar.collapsed {
@@ -58,7 +67,7 @@ document.addEventListener("DOMContentLoaded", () => {
         .sidebar-inner {
             display: flex;
             flex-direction: column;
-            align-items: center;
+            height: 100%;
             padding: 15px 8px;
         }
 
@@ -68,7 +77,6 @@ document.addEventListener("DOMContentLoaded", () => {
             align-items: center;
             gap: 10px;
             margin-bottom: 20px;
-            width: 100%;
         }
 
         .sidebar-logo {
@@ -87,7 +95,13 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         .sidebar-nav {
-            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
             display: flex;
             flex-direction: column;
             gap: 10px;
