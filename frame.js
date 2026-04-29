@@ -46,101 +46,140 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const style = document.createElement("style");
     style.innerHTML = `
-        #sidebar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            height: 100vh;
-            width: 180px;
-            background: #0d0d0d;
-            transition: width 0.2s ease;
-            overflow: hidden;
-            z-index: 1000;
-            display: flex;
-            flex-direction: column;
-        }
+#sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    width: 180px;
+    background: #0d0d0d;
+    transition: width 0.25s ease;
+    overflow: hidden;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+}
 
-        #sidebar.collapsed {
-            width: 60px;
-        }
+#sidebar.collapsed {
+    width: 60px;
+}
 
-        .sidebar-inner {
-            display: flex;
-            flex-direction: column;
-            height: 100%;
-            padding: 15px 8px;
-        }
+.sidebar-inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 15px 8px;
+    transition: padding 0.25s ease;
+}
 
-        .sidebar-top {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
+.sidebar-top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    width: 100%;
+    position: relative;
+}
 
-        .sidebar-logo {
-            width: 70px;
-            height: 70px;
-            border-radius: 14px;
-        }
+.sidebar-logo {
+    width: 70px;
+    height: 70px;
+    border-radius: 14px;
+    transition: width 0.25s ease, height 0.25s ease, transform 0.25s ease;
+}
 
-        .sidebar-toggle {
-            background: #1c1c1c;
-            border: none;
-            color: #fff;
-            padding: 8px;
-            border-radius: 8px;
-            cursor: pointer;
-        }
+#sidebar.collapsed .sidebar-logo {
+    width: 40px;
+    height: 40px;
+    transform: scale(0.95);
+}
 
-        .sidebar-nav {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
+.sidebar-toggle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: #1c1c1c;
+    border: none;
+    color: #fff;
+    padding: 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
 
-        .sidebar-bottom {
-            margin-top: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
+.sidebar-toggle:hover {
+    background: #222;
+    transform: scale(1.1);
+}
 
-        .sidebar-btn {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px;
-            border-radius: 10px;
-            color: #fff;
-            text-decoration: none;
-            background: #1c1c1c;
-            transition: 0.2s;
-        }
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
 
-        .sidebar-btn:hover {
-            background: #222;
-        }
+.sidebar-bottom {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
 
-        #sidebar.collapsed .label {
-            display: none;
-        }
+.sidebar-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border-radius: 10px;
+    color: #fff;
+    text-decoration: none;
+    background: #1c1c1c;
+    transition: background 0.2s ease, transform 0.2s ease, padding 0.25s ease, gap 0.25s ease;
+    overflow: hidden;
+}
 
-        #sidebar.collapsed .sidebar-logo {
-            width: 40px;
-            height: 40px;
-        }
+.sidebar-btn:hover {
+    background: #222;
+    transform: translateX(3px);
+}
 
-        #main {
-            margin-left: 180px;
-            transition: margin-left 0.2s ease;
-        }
+.sidebar-btn i {
+    min-width: 18px;
+    text-align: center;
+    transition: transform 0.25s ease;
+}
 
-        #sidebar.collapsed ~ #main {
-            margin-left: 60px;
-        }
-    `;
+#sidebar.collapsed .sidebar-btn {
+    justify-content: center;
+    padding: 10px 0;
+    gap: 0;
+}
+
+#sidebar.collapsed .sidebar-btn i {
+    transform: scale(1.1);
+}
+
+.label {
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    white-space: nowrap;
+}
+
+#sidebar.collapsed .label {
+    opacity: 0;
+    transform: translateX(-10px);
+    pointer-events: none;
+}
+
+#main {
+    margin-left: 180px;
+    transition: margin-left 0.25s ease;
+}
+
+#sidebar.collapsed ~ #main {
+    margin-left: 60px;
+}
+`;
     document.head.appendChild(style);
 
     const toggleBtn = document.getElementById("sidebarToggle");
