@@ -11,6 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     sidebar.innerHTML = `
         <div class="sidebar-inner">
+
             <div class="sidebar-top">
                 <img src="/orbit.svg" class="sidebar-logo">
                 <button id="sidebarToggle" class="sidebar-toggle">
@@ -41,6 +42,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <span class="label">Settings</span>
                 </a>
             </div>
+
         </div>
     `;
 
@@ -53,10 +55,9 @@ document.addEventListener("DOMContentLoaded", () => {
     height: 100vh;
     width: 180px;
     background: #0d0d0d;
-    transition: width 0.25s ease;
     overflow: hidden;
+    transition: width 0.25s ease;
     z-index: 1000;
-    display: flex;
 }
 
 #sidebar.collapsed {
@@ -64,11 +65,10 @@ document.addEventListener("DOMContentLoaded", () => {
 }
 
 .sidebar-inner {
+    height: 100%;
     display: flex;
     flex-direction: column;
-    height: 100%;
-    width: 100%;
-    padding: 15px 10px;
+    padding: 15px 8px;
     box-sizing: border-box;
 }
 
@@ -87,6 +87,7 @@ document.addEventListener("DOMContentLoaded", () => {
     height: 70px;
     border-radius: 14px;
     transition: all 0.25s ease;
+    flex-shrink: 0;
 }
 
 #sidebar.collapsed .sidebar-logo {
@@ -101,7 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
     right: 0;
     background: #1c1c1c;
     border: none;
-    color: #fff;
+    color: white;
     padding: 6px 7px;
     border-radius: 8px;
     cursor: pointer;
@@ -112,7 +113,7 @@ document.addEventListener("DOMContentLoaded", () => {
     background: #222;
 }
 
-/* NAV */
+/* NAV BLOCKS */
 .sidebar-nav,
 .sidebar-bottom {
     display: flex;
@@ -120,26 +121,30 @@ document.addEventListener("DOMContentLoaded", () => {
     gap: 10px;
 }
 
+/* push bottom section down */
 .sidebar-bottom {
     margin-top: auto;
 }
 
-/* BUTTON */
+/* BUTTONS (IMPORTANT FIX HERE) */
 .sidebar-btn {
     display: flex;
     align-items: center;
     gap: 12px;
     padding: 10px 12px;
     border-radius: 10px;
+    background: #1c1c1c;
     color: #fff;
     text-decoration: none;
-    background: #1c1c1c;
     transition: all 0.25s ease;
+    overflow: hidden;
+    min-height: 40px;
 }
 
-/* ICON */
+/* ICON LOCKED SIZE (prevents cutoff) */
 .sidebar-btn i {
     width: 20px;
+    min-width: 20px;
     text-align: center;
     flex-shrink: 0;
 }
@@ -150,22 +155,25 @@ document.addEventListener("DOMContentLoaded", () => {
     transform: translateX(3px);
 }
 
-/* LABEL */
+/* LABEL ANIMATION */
 .label {
     white-space: nowrap;
     transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-/* COLLAPSED STATE */
+/* COLLAPSED STATE (SAFE VERSION) */
 #sidebar.collapsed .sidebar-btn {
     justify-content: center;
     padding: 10px 0;
+    gap: 0;
 }
 
+/* hide text smoothly */
 #sidebar.collapsed .label {
     opacity: 0;
-    transform: translateX(-8px);
+    transform: translateX(-6px);
     pointer-events: none;
+    width: 0;
 }
 
 /* MAIN SHIFT */
