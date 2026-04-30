@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Play | OrbitUBG v2</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="icon" href="/orbit.svg">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #111;
+    color: #fff;
+    margin: 0;
+}
+
+#main {
+    margin-left: 180px;
+    padding: 20px;
+    transition: margin-left 0.2s ease;
+}
+
+#sidebar.collapsed ~ #main {
+    margin-left: 60px;
+}
+
+.hero {
+    text-align: center;
+    margin-top: 30px;
+}
+
+iframe {
+    width: 100%;
+    height: 70vh;
+    border: none;
+    border-radius: 14px;
+    background: #000;
+}
+
+.controls {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: #1c1c1c;
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn:hover {
+    background: #222;
+    transform: scale(1.05);
+}
+</style>
+</head>
+
+<body>
+
+<div id="sidebar"></div>
+
+<div id="main">
+    <div class="hero">
+        <iframe id="frame"></iframe>
+
+        <div class="controls">
+            <div class="btn" id="fullscreenBtn">
+                <i class="fa-solid fa-expand"></i> Fullscreen
+            </div>
+
+            <div class="btn" id="blankBtn">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i> About:Blank
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const frame = document.getElementById("frame");
+
+const params = new URLSearchParams(location.search);
+const gameName = params.get("g");
+
+fetch("gms.json")
+.then(res => res.json())
+.then(data => {
+    const game = data.find(g => g.game === gameName);
+
+    if (!game) {
+        frame.srcdoc = "<h1 style='color:white;text-align:center;'>Game not found</h1>";
+        return;
+    }
+
+    frame.src = game.url;
+});
+
+document.getElementById("fullscreenBtn").onclick = () => {
+    frame.requestFullscreen?.();
+};
+
+document.getElementById("blankBtn").onclick = () => {
+    const win = window.open("about:blank");
+
+    if (!win) {
+        alert("Popup blocked");
+        return;
+    }
+
+    win.document.write(`
+        <style>
+        html,body{margin:0;height:100%;background:#000;}
+        iframe{border:none;width:100%;height:100%;}
+        </style>
+        <iframe src="${frame.src}"></iframe>
+    `);
+};
+</script>
+
+<script src="frame.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>
