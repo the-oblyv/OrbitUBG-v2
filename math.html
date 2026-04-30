@@ -145,8 +145,11 @@
         data.forEach(item => {
             const card = document.createElement("div");
             card.className = "gm-card";
-            card.onclick = () => window.location.href = item.url;
-
+            card.onclick = () => {
+            const encoded = encodeURIComponent(item.game);
+            window.location.href = `p.html?g=${encoded}`;
+            };
+            
             card.innerHTML = `
                 <img src="${item.img}" class="gm-img">
                 <div class="gm-title">${item.game}</div>
