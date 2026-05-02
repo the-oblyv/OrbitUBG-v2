@@ -14,14 +14,17 @@ body {
     background: #111;
     color: #fff;
     margin: 0;
+    height: 100vh;
+    overflow: hidden;
 }
 
 #main {
     margin-left: 180px;
-    padding: 20px;
     height: 100vh;
     display: flex;
     flex-direction: column;
+    padding: 20px;
+    box-sizing: border-box;
     transition: margin-left 0.2s ease;
 }
 
@@ -117,17 +120,9 @@ button {
         <div>OrbitUBG AI</div>
 
         <div style="display:flex;gap:10px;">
-            <button onclick="newChat()">
-                <i class="fa-solid fa-plus"></i>
-            </button>
-
-            <button onclick="deleteChat()">
-                <i class="fa-solid fa-trash"></i>
-            </button>
-
-            <button onclick="toggleTemp()" id="tempToggle">
-                Temp OFF
-            </button>
+            <button onclick="newChat()"><i class="fa-solid fa-plus"></i></button>
+            <button onclick="deleteChat()"><i class="fa-solid fa-trash"></i></button>
+            <button onclick="toggleTemp()" id="tempToggle">Temp OFF</button>
         </div>
     </div>
 
@@ -137,9 +132,7 @@ button {
 
     <div class="input">
         <input id="input" placeholder="Ask something...">
-        <button onclick="send()">
-            <i class="fa-solid fa-paper-plane"></i>
-        </button>
+        <button onclick="send()"><i class="fa-solid fa-paper-plane"></i></button>
     </div>
 
 </div>
@@ -148,6 +141,7 @@ button {
 
 <script>
 let chats = JSON.parse(localStorage.getItem("orbit_ai") || "[]");
+let names = JSON.parse(localStorage.getItem("orbit_ai_names") || "[]");
 let current = 0;
 let temp = false;
 
@@ -155,9 +149,9 @@ const messagesDiv = document.getElementById("messages");
 const tabsDiv = document.getElementById("tabs");
 const input = document.getElementById("input");
 
-
 function newChat(){
     chats.unshift([]);
+    names.unshift("Chat " + (names.length + 1));
     current = 0;
     save();
     render();
@@ -167,9 +161,11 @@ function deleteChat(){
     if(chats.length === 0) return;
 
     chats.splice(current,1);
+    names.splice(current,1);
 
     if(chats.length === 0){
         chats = [[]];
+        names = ["Chat 1"];
     }
 
     current = 0;
@@ -185,9 +181,18 @@ function toggleTemp(){
 function save(){
     if(!temp){
         localStorage.setItem("orbit_ai", JSON.stringify(chats));
+        localStorage.setItem("orbit_ai_names", JSON.stringify(names));
     }
 }
 
+function renameChat(i){
+    const newName = prompt("Rename chat:", names[i]);
+    if(newName){
+        names[i] = newName;
+        save();
+        render();
+    }
+}
 
 function renderTabs(){
     tabsDiv.innerHTML = "";
@@ -195,12 +200,14 @@ function renderTabs(){
     chats.forEach((_, i) => {
         const tab = document.createElement("div");
         tab.className = "tab" + (i === current ? " active" : "");
-        tab.textContent = "Chat " + (i + 1);
+        tab.textContent = names[i] || ("Chat " + (i+1));
 
         tab.onclick = () => {
             current = i;
             render();
         };
+
+        tab.ondblclick = () => renameChat(i);
 
         tabsDiv.appendChild(tab);
     });
@@ -223,7 +230,6 @@ function render(){
     renderTabs();
     renderMessages();
 }
-
 
 async function send(){
     const text = input.value.trim();
@@ -256,9 +262,9 @@ async function send(){
     }
 }
 
-
 if(chats.length === 0){
     chats = [[]];
+    names = ["Chat 1"];
 }
 
 render();
