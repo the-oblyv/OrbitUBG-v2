@@ -31,96 +31,99 @@ body {
 }
 
 .topbar {
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    padding:10px;
-    border-bottom:1px solid #222;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
 }
 
 .chat-tabs {
-    display:flex;
-    gap:8px;
-    padding:8px;
-    overflow-x:auto;
-    border-bottom:1px solid #222;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 8px 10px;
+    border-bottom: 1px solid #222;
 }
 
-.chat-tab {
-    background:#1c1c1c;
-    padding:6px 10px;
-    border-radius:8px;
-    cursor:pointer;
-    display:flex;
-    align-items:center;
-    gap:8px;
-    white-space:nowrap;
-    position:relative;
+.tab {
+    background: #1c1c1c;
+    padding: 6px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    transition: 0.2s;
 }
 
-.chat-tab.active {
-    background:#967BB6;
+.tab:hover {
+    background: #2a2a2a;
 }
 
-.chat-tab:hover .edit {
-    display:inline;
+.tab.active {
+    background: #967BB6;
 }
 
-.chat-tab .edit {
-    display:none;
-    font-size:12px;
-    cursor:pointer;
-    color:#fff;
+.tab i {
+    opacity: 0;
+    transition: 0.2s;
+    cursor: pointer;
+}
+
+.tab:hover i {
+    opacity: 1;
 }
 
 .messages {
-    flex:1;
-    overflow:auto;
-    display:flex;
-    flex-direction:column;
-    gap:12px;
-    padding:10px;
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 15px;
 }
 
 .msg {
-    max-width:70%;
-    padding:10px;
-    border-radius:10px;
+    max-width: 70%;
+    padding: 10px;
+    border-radius: 10px;
+    white-space: pre-wrap;
 }
 
 .user {
-    align-self:flex-end;
-    background:#967BB6;
+    align-self: flex-end;
+    background: #967BB6;
 }
 
 .bot {
-    align-self:flex-start;
-    background:#1c1c1c;
+    align-self: flex-start;
+    background: #1c1c1c;
 }
 
 .input {
-    display:flex;
-    gap:10px;
-    padding:10px;
-    border-top:1px solid #222;
+    display: flex;
+    gap: 10px;
+    padding: 10px;
+    border-top: 1px solid #222;
 }
 
 .input input {
-    flex:1;
-    padding:10px;
-    border-radius:10px;
-    border:none;
-    background:#1c1c1c;
-    color:white;
+    flex: 1;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    background: #1c1c1c;
+    color: white;
 }
 
 button {
-    padding:10px;
-    border:none;
-    border-radius:10px;
-    background:#967BB6;
-    color:white;
-    cursor:pointer;
+    padding: 10px;
+    border: none;
+    border-radius: 10px;
+    background: #967BB6;
+    color: white;
+    cursor: pointer;
 }
 </style>
 </head>
@@ -133,6 +136,7 @@ button {
 
     <div class="topbar">
         <div>OrbitUBG AI</div>
+
         <div style="display:flex;gap:10px;">
             <button onclick="newChat()"><i class="fa-solid fa-plus"></i></button>
             <button onclick="deleteChat()"><i class="fa-solid fa-trash"></i></button>
@@ -146,7 +150,9 @@ button {
 
     <div class="input">
         <input id="input" placeholder="Ask something...">
-        <button onclick="send()"><i class="fa-solid fa-paper-plane"></i></button>
+        <button onclick="send()">
+            <i class="fa-solid fa-paper-plane"></i>
+        </button>
     </div>
 
 </div>
@@ -162,8 +168,14 @@ const messagesDiv = document.getElementById("messages");
 const input = document.getElementById("input");
 const tabs = document.getElementById("tabs");
 
+function save(){
+    if(!temp){
+        localStorage.setItem("orbit_ai", JSON.stringify(chats));
+    }
+}
+
 function newChat(){
-    chats.unshift({ name:"Chat", messages:[] });
+    chats.unshift({name:"Chat", messages:[]});
     current = 0;
     save();
     render();
@@ -172,11 +184,14 @@ function newChat(){
 function deleteChat(){
     if(chats.length === 0) return;
     chats.splice(current,1);
-    if(chats.length === 0){
-        chats = [{ name:"Chat", messages:[] }];
-    }
+    if(chats.length === 0) chats = [{name:"Chat", messages:[]}];
     current = 0;
     save();
+    render();
+}
+
+function selectChat(i){
+    current = i;
     render();
 }
 
@@ -189,20 +204,9 @@ function renameChat(i){
     }
 }
 
-function switchChat(i){
-    current = i;
-    render();
-}
-
 function toggleTemp(){
     temp = !temp;
     document.getElementById("tempToggle").textContent = temp ? "Temp ON" : "Temp OFF";
-}
-
-function save(){
-    if(!temp){
-        localStorage.setItem("orbit_ai", JSON.stringify(chats));
-    }
 }
 
 function renderTabs(){
@@ -210,26 +214,23 @@ function renderTabs(){
 
     chats.forEach((c,i)=>{
         const div = document.createElement("div");
-        div.className = "chat-tab" + (i===current ? " active" : "");
-        div.onclick = () => switchChat(i);
+        div.className = "tab" + (i===current ? " active":"");
 
         div.innerHTML = `
-            <span>${c.name}</span>
-            <i class="fa-solid fa-pen edit" onclick="event.stopPropagation(); renameChat(${i})"></i>
+            <span onclick="selectChat(${i})">${c.name}</span>
+            <i class="fa-solid fa-pen" onclick="renameChat(${i})"></i>
         `;
 
         tabs.appendChild(div);
     });
 }
 
-function render(){
-    renderTabs();
-
+function renderMessages(){
     messagesDiv.innerHTML = "";
 
     chats[current].messages.forEach(m=>{
         const div = document.createElement("div");
-        div.className = "msg " + (m.role === "user" ? "user" : "bot");
+        div.className = "msg " + (m.role==="user" ? "user":"bot");
         div.textContent = m.content;
         messagesDiv.appendChild(div);
     });
@@ -237,13 +238,18 @@ function render(){
     messagesDiv.scrollTop = messagesDiv.scrollHeight;
 }
 
+function render(){
+    renderTabs();
+    renderMessages();
+}
+
 async function send(){
     const text = input.value.trim();
     if(!text) return;
 
-    chats[current].messages.push({role:"user", content:text});
+    chats[current].messages.push({role:"user",content:text});
     input.value = "";
-    render();
+    renderMessages();
 
     const bot = document.createElement("div");
     bot.className = "msg bot";
@@ -251,33 +257,34 @@ async function send(){
     messagesDiv.appendChild(bot);
 
     try{
-        const res = await fetch("/api/chat", {
+        const res = await fetch("/api/chat",{
             method:"POST",
             headers:{ "Content-Type":"application/json" },
-            body: JSON.stringify({ messages: chats[current].messages })
+            body: JSON.stringify({messages: chats[current].messages})
         });
 
         const data = await res.json();
         const reply = data.reply || "Error";
 
         bot.textContent = reply;
-        chats[current].messages.push({role:"assistant", content:reply});
+
+        chats[current].messages.push({role:"assistant",content:reply});
         save();
-    }catch(e){
+    }catch{
         bot.textContent = "Error";
     }
 
     messagesDiv.scrollTop = messagesDiv.scrollHeight;
 }
 
-if(chats.length === 0){
-    chats = [{ name:"Chat", messages:[] }];
+if(chats.length===0){
+    chats=[{name:"Chat",messages:[]}];
 }
 
 render();
 
-input.addEventListener("keydown", e=>{
-    if(e.key === "Enter") send();
+input.addEventListener("keydown",e=>{
+    if(e.key==="Enter") send();
 });
 </script>
 
