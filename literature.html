@@ -10,38 +10,50 @@
 
 <style>
 body {
-    margin:0;
     font-family: Arial, sans-serif;
-    background:#111;
-    color:#fff;
-    height:100vh;
-    display:flex;
-    flex-direction:column;
+    background: #111;
+    color: #fff;
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
 }
 
 #sidebar {
-    position:fixed;
-    left:0;
-    top:0;
-    height:100vh;
-    width:180px;
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100vh;
 }
 
 #main {
-    margin-left:180px;
-    height:100vh;
-    display:flex;
-    flex-direction:column;
+    margin-left: 180px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    transition: margin-left 0.2s ease;
 }
 
-/* CHAT TABS */
+#sidebar.collapsed ~ #main {
+    margin-left: 60px;
+}
+
+.topbar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:10px;
+    border-bottom:1px solid #222;
+}
+
 .tabs {
     display:flex;
     gap:8px;
-    padding:10px;
     overflow-x:auto;
+    padding:8px 10px;
     border-bottom:1px solid #222;
-    background:#111;
 }
 
 .tab {
@@ -54,11 +66,6 @@ body {
     gap:8px;
     white-space:nowrap;
     position:relative;
-    transition:.15s;
-}
-
-.tab:hover {
-    background:#222;
 }
 
 .tab.active {
@@ -68,25 +75,17 @@ body {
 .tab i {
     font-size:12px;
     opacity:0;
-    transition:.15s;
+    transition:0.2s;
 }
 
 .tab:hover i {
     opacity:1;
 }
 
-/* CHAT AREA */
-.chat {
-    flex:1;
-    display:flex;
-    flex-direction:column;
-    overflow:hidden;
-}
-
 .messages {
     flex:1;
     overflow:auto;
-    padding:16px;
+    padding:15px;
     display:flex;
     flex-direction:column;
     gap:10px;
@@ -96,7 +95,6 @@ body {
     max-width:70%;
     padding:10px;
     border-radius:10px;
-    line-height:1.4;
     white-space:pre-wrap;
 }
 
@@ -110,7 +108,6 @@ body {
     background:#1c1c1c;
 }
 
-/* INPUT */
 .input {
     display:flex;
     gap:10px;
@@ -121,43 +118,36 @@ body {
 .input input {
     flex:1;
     padding:10px;
-    border:none;
     border-radius:10px;
+    border:none;
     background:#1c1c1c;
-    color:#fff;
-    outline:none;
+    color:white;
 }
 
 button {
-    background:#967BB6;
+    padding:10px;
     border:none;
-    color:#fff;
-    padding:10px 12px;
     border-radius:10px;
+    background:#967BB6;
+    color:white;
     cursor:pointer;
 }
 
-/* TYPING */
 .typing {
-    display:inline-flex;
-    gap:4px;
-    align-items:center;
+    display:inline-block;
 }
 
-.dot {
-    width:6px;
-    height:6px;
-    background:#aaa;
-    border-radius:50%;
-    animation:bounce 1s infinite;
+.typing span {
+    display:inline-block;
+    animation:bounce 1.2s infinite;
 }
 
-.dot:nth-child(2){animation-delay:.2s;}
-.dot:nth-child(3){animation-delay:.4s;}
+.typing span:nth-child(2){animation-delay:0.2s}
+.typing span:nth-child(3){animation-delay:0.4s}
 
 @keyframes bounce {
-    0%,100%{transform:translateY(0);}
-    50%{transform:translateY(-4px);}
+    0%,100%{transform:translateY(0);opacity:0.4}
+    50%{transform:translateY(-4px);opacity:1}
 }
 </style>
 </head>
@@ -168,16 +158,22 @@ button {
 
 <div id="main">
 
-    <div class="tabs" id="tabs"></div>
+<div class="tabs" id="tabs"></div>
 
-    <div class="chat">
-        <div class="messages" id="messages"></div>
-
-        <div class="input">
-            <input id="input" placeholder="Ask something...">
-            <button onclick="send()"><i class="fa-solid fa-paper-plane"></i></button>
-        </div>
+<div class="topbar">
+    <div>OrbitUBG AI</div>
+    <div>
+        <button onclick="newChat()"><i class="fa fa-plus"></i></button>
+        <button onclick="deleteChat()"><i class="fa fa-trash"></i></button>
     </div>
+</div>
+
+<div class="messages" id="messages"></div>
+
+<div class="input">
+    <input id="input" placeholder="Ask something...">
+    <button onclick="send()"><i class="fa fa-paper-plane"></i></button>
+</div>
 
 </div>
 
@@ -187,8 +183,8 @@ button {
 let chats = JSON.parse(localStorage.getItem("orbit_ai") || "[]");
 let current = 0;
 
-const tabs = document.getElementById("tabs");
-const messages = document.getElementById("messages");
+const messagesDiv = document.getElementById("messages");
+const tabsDiv = document.getElementById("tabs");
 const input = document.getElementById("input");
 
 function save(){
@@ -196,17 +192,19 @@ function save(){
 }
 
 function newChat(){
-    chats.unshift({ name:"New Chat", messages:[] });
+    chats.unshift({name:"New Chat", messages:[]});
     current = 0;
+    save();
     renderAll();
 }
 
-function deleteChat(i){
-    chats.splice(i,1);
+function deleteChat(){
+    chats.splice(current,1);
     if(chats.length === 0){
-        chats.push({name:"New Chat", messages:[]});
+        chats = [{name:"New Chat", messages:[]}];
     }
     current = 0;
+    save();
     renderAll();
 }
 
@@ -214,95 +212,78 @@ function renameChat(i){
     const name = prompt("Rename chat:", chats[i].name);
     if(name){
         chats[i].name = name;
+        save();
         renderTabs();
     }
 }
 
 function selectChat(i){
     current = i;
-    renderChat();
-    renderTabs();
+    renderAll();
 }
 
 function renderTabs(){
-    tabs.innerHTML = "";
+    tabsDiv.innerHTML = "";
 
     chats.forEach((c,i)=>{
         const tab = document.createElement("div");
         tab.className = "tab" + (i===current?" active":"");
 
         tab.innerHTML = `
-            ${c.name}
-            <i class="fa-solid fa-pen"></i>
-            <i class="fa-solid fa-trash"></i>
+            <span>${c.name}</span>
+            <i class="fa fa-pen"></i>
         `;
 
-        tab.onclick = (e)=>{
-            if(e.target.classList.contains("fa-trash")){
-                deleteChat(i);
-                return;
-            }
-            if(e.target.classList.contains("fa-pen")){
-                renameChat(i);
-                return;
-            }
-            selectChat(i);
+        tab.onclick = ()=>selectChat(i);
+
+        tab.querySelector("i").onclick = (e)=>{
+            e.stopPropagation();
+            renameChat(i);
         };
 
-        tabs.appendChild(tab);
+        tabsDiv.appendChild(tab);
     });
 }
 
-function md(text){
-    return text
-        .replace(/```([\s\S]*?)```/g,"<pre>$1</pre>")
-        .replace(/\*\*(.*?)\*\*/g,"<b>$1</b>")
-        .replace(/\*(.*?)\*/g,"<i>$1</i>");
-}
-
-function renderChat(){
-    messages.innerHTML = "";
+function renderMessages(){
+    messagesDiv.innerHTML = "";
 
     chats[current].messages.forEach(m=>{
         const div = document.createElement("div");
         div.className = "msg " + (m.role==="user"?"user":"bot");
         div.innerHTML = md(m.content);
-        messages.appendChild(div);
+        messagesDiv.appendChild(div);
     });
 
-    messages.scrollTop = messages.scrollHeight;
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
 }
 
-function typingAnim(){
-    const div = document.createElement("div");
-    div.className = "msg bot";
+function renderAll(){
+    renderTabs();
+    renderMessages();
+}
 
-    div.innerHTML = `
-        <div class="typing">
-            <div class="dot"></div>
-            <div class="dot"></div>
-            <div class="dot"></div>
-        </div>
-    `;
-
-    messages.appendChild(div);
-    messages.scrollTop = messages.scrollHeight;
-
-    return div;
+function md(t){
+    return t
+    .replace(/```([\s\S]*?)```/g,"<pre>$1</pre>")
+    .replace(/\*\*(.*?)\*\*/g,"<b>$1</b>")
+    .replace(/\n/g,"<br>");
 }
 
 async function send(){
     const text = input.value.trim();
     if(!text) return;
 
-    chats[current].messages.push({role:"user",content:text});
-    input.value="";
+    chats[current].messages.push({role:"user", content:text});
+    input.value = "";
+    renderMessages();
 
-    renderChat();
+    const typing = document.createElement("div");
+    typing.className = "msg bot";
+    typing.innerHTML = `<div class="typing"><span>.</span><span>.</span><span>.</span></div>`;
+    messagesDiv.appendChild(typing);
 
-    const loader = typingAnim();
-
-    try {
+    try{
         const res = await fetch("/api/chat",{
             method:"POST",
             headers:{"Content-Type":"application/json"},
@@ -311,7 +292,7 @@ async function send(){
 
         const data = await res.json();
 
-        loader.remove();
+        typing.remove();
 
         chats[current].messages.push({
             role:"assistant",
@@ -319,26 +300,24 @@ async function send(){
         });
 
         save();
-        renderChat();
-    } catch {
-        loader.remove();
+        renderMessages();
+
+    }catch(e){
+        typing.remove();
+        chats[current].messages.push({role:"assistant", content:"Error"});
+        save();
+        renderMessages();
     }
 }
 
-function renderAll(){
-    save();
-    renderTabs();
-    renderChat();
-}
-
 if(chats.length===0){
-    chats.push({name:"New Chat",messages:[]});
+    chats=[{name:"New Chat", messages:[]}];
 }
 
 renderAll();
 
-input.addEventListener("keydown",(e)=>{
-    if(e.key==="Enter")send();
+input.addEventListener("keydown",e=>{
+    if(e.key==="Enter") send();
 });
 </script>
 
