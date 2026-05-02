@@ -191,4 +191,10 @@
         "place": 32,
         "url": "/gms/carsoccer/index.html"
     }
+    {
+        "game": "DELTARUNE",
+        "img": "/gms/deltarune/Deltarune.webp",
+        "place": 33,
+        "url": "/gms/deltarune/index.html"
+    }
 ]
