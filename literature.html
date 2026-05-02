@@ -114,15 +114,6 @@ button {
     cursor: pointer;
 }
 
-.typing::after {
-    content: "▍";
-    animation: blink 0.8s infinite;
-}
-
-@keyframes blink {
-    50% { opacity: 0; }
-}
-
 pre {
     background: #0d0d0d;
     padding: 10px;
@@ -130,8 +121,13 @@ pre {
     overflow-x: auto;
 }
 
-code {
-    font-family: monospace;
+.typing::after {
+    content: "▍";
+    animation: blink 0.8s infinite;
+}
+
+@keyframes blink {
+    50% { opacity: 0; }
 }
 </style>
 </head>
@@ -188,7 +184,9 @@ function newChat(){
 
 function deleteChat(){
     chats.splice(current,1);
-    if(chats.length === 0) chats = [{name:"Chat",messages:[]}];
+    if(chats.length === 0){
+        chats = [{name:"Chat",messages:[]}];
+    }
     current = 0;
     save();
     render();
@@ -215,13 +213,16 @@ function toggleTemp(){
 
 function renderTabs(){
     tabs.innerHTML = "";
+
     chats.forEach((c,i)=>{
         const div = document.createElement("div");
         div.className = "tab" + (i===current?" active":"");
+
         div.innerHTML = `
             <span onclick="selectChat(${i})">${c.name}</span>
             <i class="fa-solid fa-pen" onclick="renameChat(${i})"></i>
         `;
+
         tabs.appendChild(div);
     });
 }
@@ -248,15 +249,21 @@ function renderMessages(){
 }
 
 async function typeText(element, text){
+    element.classList.remove("typing");
+
     let i = 0;
     element.innerHTML = "";
+
     return new Promise(resolve=>{
         const interval = setInterval(()=>{
             element.innerHTML = markdown(text.slice(0,i));
             i++;
+
             messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
             if(i > text.length){
                 clearInterval(interval);
+                element.innerHTML = markdown(text);
                 resolve();
             }
         }, 10);
@@ -289,9 +296,12 @@ async function send(){
 
         chats[current].messages.push({role:"assistant",content:reply});
         save();
+
     }catch{
         bot.textContent = "Error";
     }
+
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
 }
 
 if(chats.length===0){
