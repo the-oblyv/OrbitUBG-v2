@@ -23,8 +23,6 @@ body {
     height: 100vh;
     display: flex;
     flex-direction: column;
-    padding: 20px;
-    box-sizing: border-box;
     transition: margin-left 0.2s ease;
 }
 
@@ -36,27 +34,43 @@ body {
     display:flex;
     justify-content:space-between;
     align-items:center;
-    margin-bottom:10px;
+    padding:10px;
+    border-bottom:1px solid #222;
 }
 
-.tabs {
+.chat-tabs {
     display:flex;
     gap:8px;
+    padding:8px;
     overflow-x:auto;
-    margin-bottom:10px;
+    border-bottom:1px solid #222;
 }
 
-.tab {
-    padding:6px 12px;
+.chat-tab {
     background:#1c1c1c;
+    padding:6px 10px;
     border-radius:8px;
     cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:8px;
     white-space:nowrap;
-    font-size:14px;
+    position:relative;
 }
 
-.tab.active {
+.chat-tab.active {
     background:#967BB6;
+}
+
+.chat-tab:hover .edit {
+    display:inline;
+}
+
+.chat-tab .edit {
+    display:none;
+    font-size:12px;
+    cursor:pointer;
+    color:#fff;
 }
 
 .messages {
@@ -65,7 +79,7 @@ body {
     display:flex;
     flex-direction:column;
     gap:12px;
-    padding-right:4px;
+    padding:10px;
 }
 
 .msg {
@@ -87,7 +101,8 @@ body {
 .input {
     display:flex;
     gap:10px;
-    margin-top:10px;
+    padding:10px;
+    border-top:1px solid #222;
 }
 
 .input input {
@@ -118,7 +133,6 @@ button {
 
     <div class="topbar">
         <div>OrbitUBG AI</div>
-
         <div style="display:flex;gap:10px;">
             <button onclick="newChat()"><i class="fa-solid fa-plus"></i></button>
             <button onclick="deleteChat()"><i class="fa-solid fa-trash"></i></button>
@@ -126,7 +140,7 @@ button {
         </div>
     </div>
 
-    <div class="tabs" id="tabs"></div>
+    <div class="chat-tabs" id="tabs"></div>
 
     <div class="messages" id="messages"></div>
 
@@ -141,17 +155,15 @@ button {
 
 <script>
 let chats = JSON.parse(localStorage.getItem("orbit_ai") || "[]");
-let names = JSON.parse(localStorage.getItem("orbit_ai_names") || "[]");
 let current = 0;
 let temp = false;
 
 const messagesDiv = document.getElementById("messages");
-const tabsDiv = document.getElementById("tabs");
 const input = document.getElementById("input");
+const tabs = document.getElementById("tabs");
 
 function newChat(){
-    chats.unshift([]);
-    names.unshift("Chat " + (names.length + 1));
+    chats.unshift({ name:"Chat", messages:[] });
     current = 0;
     save();
     render();
@@ -159,17 +171,26 @@ function newChat(){
 
 function deleteChat(){
     if(chats.length === 0) return;
-
     chats.splice(current,1);
-    names.splice(current,1);
-
     if(chats.length === 0){
-        chats = [[]];
-        names = ["Chat 1"];
+        chats = [{ name:"Chat", messages:[] }];
     }
-
     current = 0;
     save();
+    render();
+}
+
+function renameChat(i){
+    const name = prompt("Rename chat:", chats[i].name);
+    if(name){
+        chats[i].name = name;
+        save();
+        render();
+    }
+}
+
+function switchChat(i){
+    current = i;
     render();
 }
 
@@ -181,42 +202,32 @@ function toggleTemp(){
 function save(){
     if(!temp){
         localStorage.setItem("orbit_ai", JSON.stringify(chats));
-        localStorage.setItem("orbit_ai_names", JSON.stringify(names));
-    }
-}
-
-function renameChat(i){
-    const newName = prompt("Rename chat:", names[i]);
-    if(newName){
-        names[i] = newName;
-        save();
-        render();
     }
 }
 
 function renderTabs(){
-    tabsDiv.innerHTML = "";
+    tabs.innerHTML = "";
 
-    chats.forEach((_, i) => {
-        const tab = document.createElement("div");
-        tab.className = "tab" + (i === current ? " active" : "");
-        tab.textContent = names[i] || ("Chat " + (i+1));
+    chats.forEach((c,i)=>{
+        const div = document.createElement("div");
+        div.className = "chat-tab" + (i===current ? " active" : "");
+        div.onclick = () => switchChat(i);
 
-        tab.onclick = () => {
-            current = i;
-            render();
-        };
+        div.innerHTML = `
+            <span>${c.name}</span>
+            <i class="fa-solid fa-pen edit" onclick="event.stopPropagation(); renameChat(${i})"></i>
+        `;
 
-        tab.ondblclick = () => renameChat(i);
-
-        tabsDiv.appendChild(tab);
+        tabs.appendChild(div);
     });
 }
 
-function renderMessages(){
+function render(){
+    renderTabs();
+
     messagesDiv.innerHTML = "";
 
-    chats[current].forEach(m=>{
+    chats[current].messages.forEach(m=>{
         const div = document.createElement("div");
         div.className = "msg " + (m.role === "user" ? "user" : "bot");
         div.textContent = m.content;
@@ -226,16 +237,11 @@ function renderMessages(){
     messagesDiv.scrollTop = messagesDiv.scrollHeight;
 }
 
-function render(){
-    renderTabs();
-    renderMessages();
-}
-
 async function send(){
     const text = input.value.trim();
     if(!text) return;
 
-    chats[current].push({role:"user", content:text});
+    chats[current].messages.push({role:"user", content:text});
     input.value = "";
     render();
 
@@ -248,23 +254,24 @@ async function send(){
         const res = await fetch("/api/chat", {
             method:"POST",
             headers:{ "Content-Type":"application/json" },
-            body: JSON.stringify({ messages: chats[current] })
+            body: JSON.stringify({ messages: chats[current].messages })
         });
 
         const data = await res.json();
         const reply = data.reply || "Error";
 
         bot.textContent = reply;
-        chats[current].push({role:"assistant", content:reply});
+        chats[current].messages.push({role:"assistant", content:reply});
         save();
     }catch(e){
         bot.textContent = "Error";
     }
+
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
 }
 
 if(chats.length === 0){
-    chats = [[]];
-    names = ["Chat 1"];
+    chats = [{ name:"Chat", messages:[] }];
 }
 
 render();
