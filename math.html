@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <link rel="icon" href="/orbit.svg">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -50,16 +52,6 @@
             border-radius: 12px;
             padding: 10px 15px;
             gap: 10px;
-            transition: 0.2s;
-        }
-
-        .search-bar:focus-within {
-            background: #222;
-            transform: scale(1.02);
-        }
-
-        .search-bar i {
-            color: #888;
         }
 
         .search-bar input {
@@ -68,7 +60,6 @@
             border: none;
             outline: none;
             color: #fff;
-            font-size: 14px;
         }
 
         #gms-container {
@@ -126,48 +117,46 @@
 </div>
 
 <script>
-    let gmsData = [];
+let gmsData = [];
 
-    fetch("gms.json")
-    .then(res => res.json())
-    .then(data => {
-        gmsData = data;
-        renderGms(data);
-    })
-    .catch(err => console.error("Error loading Gαmes File:", err));
+fetch("gms.json")
+.then(res => res.json())
+.then(data => {
+    gmsData = data.sort((a, b) => a.name.localeCompare(b.name));
+    renderGms(gmsData);
+});
 
-    function renderGms(data) {
-        const container = document.getElementById("gms-container");
-        container.innerHTML = "";
+function renderGms(data) {
+    const container = document.getElementById("gms-container");
+    container.innerHTML = "";
 
-        data.sort((a, b) => a.place - b.place);
+    data.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "gm-card";
 
-        data.forEach(item => {
-            const card = document.createElement("div");
-            card.className = "gm-card";
-            card.onclick = () => {
-            const encoded = encodeURIComponent(item.game);
+        card.onclick = () => {
+            const encoded = encodeURIComponent(item.name);
             window.location.href = `p.html?g=${encoded}`;
-            };
-            
-            card.innerHTML = `
-                <img src="${item.img}" class="gm-img">
-                <div class="gm-title">${item.name}</div>
-            `;
+        };
 
-            container.appendChild(card);
-        });
-    }
+        card.innerHTML = `
+            <img src="${item.img}" class="gm-img">
+            <div class="gm-title">${item.name}</div>
+        `;
 
-    document.getElementById("searchInput").addEventListener("input", (e) => {
-        const value = e.target.value.toLowerCase();
-
-        const filtered = gmsData.filter(gm =>
-            gm.game.toLowerCase().includes(value)
-        );
-
-        renderGms(filtered);
+        container.appendChild(card);
     });
+}
+
+document.getElementById("searchInput").addEventListener("input", (e) => {
+    const value = e.target.value.toLowerCase();
+
+    const filtered = gmsData.filter(gm =>
+        gm.name.toLowerCase().includes(value)
+    );
+
+    renderGms(filtered);
+});
 </script>
 
 <script src="frame.js"></script>
