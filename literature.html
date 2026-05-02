@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI | OrbitUBG v2</title>
+
+<link rel="icon" href="/orbit.svg">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+<style>
+:root{
+  --bg:#0f0f0f;
+  --panel:#171717;
+  --text:#e5e5e5;
+  --sub:#9ca3af;
+  --accent:#967BB6;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+  display:flex;
+  height:100vh;
+  background:var(--bg);
+  color:var(--text);
+  font-family: Arial, sans-serif;
+}
+
+#sidebar{
+  position:fixed;
+  left:0;
+  top:0;
+  height:100%;
+  width:180px;
+  z-index:1000;
+}
+
+/* CHAT AREA */
+.chat{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  margin-left:180px;
+  transition: margin-left 0.2s ease;
+}
+
+#sidebar.collapsed ~ .chat{
+  margin-left:60px;
+}
+
+.topbar{
+  padding:10px;
+  border-bottom:1px solid #222;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.messages{
+  flex:1;
+  overflow:auto;
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+}
+
+.msg{
+  max-width:75%;
+  padding:12px;
+  border-radius:12px;
+  white-space:pre-wrap;
+}
+
+.user{
+  align-self:flex-end;
+  background:var(--accent);
+}
+
+.bot{
+  align-self:flex-start;
+  background:#1f1f1f;
+}
+
+.input{
+  display:flex;
+  padding:10px;
+  border-top:1px solid #222;
+  gap:10px;
+}
+
+input{
+  flex:1;
+  padding:10px;
+  border-radius:10px;
+  border:none;
+  background:#1a1a1a;
+  color:white;
+}
+
+button{
+  padding:10px;
+  border:none;
+  border-radius:10px;
+  background:var(--accent);
+  color:white;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div id="sidebar"></div>
+
+<div class="chat">
+  <div class="topbar">
+    <div>OrbitUBG AI</div>
+    <div id="tempToggle" onclick="toggleTemp()" style="cursor:pointer;color:#9ca3af;">
+      Temporary (OFF)
+    </div>
+  </div>
+
+  <div class="messages" id="messages"></div>
+
+  <div class="input">
+    <input id="input" placeholder="Ask Orbit AI..." />
+    <button onclick="send()"><i class="fa fa-paper-plane"></i></button>
+  </div>
+</div>
+
+<script src="frame.js"></script>
+
+<script>
+let chats = JSON.parse(localStorage.getItem("orbit_ai_chats") || "[]");
+let currentChat = null;
+let tempMode = false;
+
+const messagesDiv = document.getElementById("messages");
+const input = document.getElementById("input");
+
+function createChat(){
+  const c = {
+    id: Date.now().toString(),
+    messages: []
+  };
+  chats.unshift(c);
+  currentChat = c;
+  save();
+  render();
+}
+
+function toggleTemp(){
+  tempMode = !tempMode;
+  document.getElementById("tempToggle").textContent =
+    tempMode ? "Temporary (ON)" : "Temporary (OFF)";
+}
+
+function save(){
+  if(!tempMode){
+    localStorage.setItem("orbit_ai_chats", JSON.stringify(chats));
+  }
+}
+
+function render(){
+  messagesDiv.innerHTML = "";
+  currentChat.messages.forEach(msg=>{
+    const div = document.createElement("div");
+    div.className = "msg " + (msg.role === "user" ? "user" : "bot");
+    div.textContent = msg.content;
+    messagesDiv.appendChild(div);
+  });
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+
+async function send(){
+  const text = input.value.trim();
+  if(!text) return;
+
+  currentChat.messages.push({role:"user", content:text});
+  input.value = "";
+  render();
+
+  const botDiv = document.createElement("div");
+  botDiv.className = "msg bot";
+  botDiv.textContent = "...";
+  messagesDiv.appendChild(botDiv);
+
+  try{
+    const res = await fetch("/api/chat", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body: JSON.stringify({
+        messages: currentChat.messages
+      })
+    });
+
+    const data = await res.json();
+    const reply = data.reply || "Error";
+
+    botDiv.textContent = reply;
+    currentChat.messages.push({role:"assistant", content:reply});
+    save();
+  }catch(e){
+    botDiv.textContent = "Error: " + e.message;
+  }
+}
+
+if(chats.length === 0) createChat();
+else currentChat = chats[0];
+
+render();
+
+input.addEventListener("keydown", e=>{
+  if(e.key === "Enter") send();
+});
+</script>
+
+</body>
+</html>
