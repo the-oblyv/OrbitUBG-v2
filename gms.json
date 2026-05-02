@@ -1,198 +1,198 @@
 [
     {
-        "game": "1",
+        "name": "1",
         "img": "/gms/1/favicon.ico",
         "place": 1,
         "url": "/gms/1/index.html"
     },
     { 
-        "game": "2048",
+        "name": "2048",
         "img": "/gms/2048/favicon.ico",
         "place": 2,
         "url": "/gms/2048/index.html"
     },
     {
-        "game": "Universal Paperclips",
+        "name": "Universal Paperclips",
         "img": "/gms/paperclips/title.png",
         "place": 3,
         "url": "/gms/paperclips/index.html"
     },
     {
-        "game": "Slope",
+        "name": "Slope",
         "img": "/gms/slope/favicon.ico",
         "place": 4,
         "url": "/gms/slope/index.html"
     },
     {
-        "game": "Eaglercraft (1.8.8)",
+        "name": "Eaglercraft (1.8.8)",
         "img": "/gms/eg1/favicon.ico",
         "place": 5,
         "url": "/gms/eg1/index.html"
     },
     {
-        "game": "Super Mario 64",
+        "name": "Super Mario 64",
         "img": "/gms/mario64/favicon.ico",
         "place": 6,
         "url": "/gms/mario64/index.html"
     },
     {
-        "game": "Snake",
+        "name": "Snake",
         "img": "/gms/slither/favicon.ico",
         "place": 7,
         "url": "/gms/slither/index.html"
     },
     {
-        "game": "Pokemon Emerald",
+        "name": "Pokemon Emerald",
         "img": "/gms/pokeemr/favicon.ico",
         "place": 8,
         "url": "/gms/pokeemr/index.html"
     },
     {
-        "game": "Five Nights At Freddy's",
+        "name": "Five Nights At Freddy's",
         "img": "/gms/fnaf1/favicon.ico",
         "place": 9,
         "url": "/gms/fnaf1/index.html"
     },
     {
-        "game": "ULTRAKILL",
+        "name": "ULTRAKILL",
         "img": "/gms/ultrakill/favicon.ico",
         "place": 10,
         "url": "/gms/ultrakill/index.html"
     },
     {
-        "game": "Iron Lung",
+        "name": "Iron Lung",
         "img": "/gms/ironlung/favicon.ico",
         "place": 11,
         "url": "/gms/ironlung/index.html"
     },
     {
-        "game": "Hollow Knight",
+        "name": "Hollow Knight",
         "img": "/gms/hollowknight/favicon.ico",
         "place": 12,
         "url": "/gms/hollowknight/index.html"
     },
     {
-        "game": "Buckshot Roulette",
+        "name": "Buckshot Roulette",
         "img": "/gms/bsr/favicon.ico",
         "place": 13,
         "url": "/gms/bsr/index.html"
     },
     {
-        "game": "The Legend of Zelda Ocarina of Time",
+        "name": "The Legend of Zelda Ocarina of Time",
         "img": "/gms/oot/favicon.ico",
         "place": 14,
         "url": "/gms/oot/index.html"
     },
     {
-        "game": "Run 3",
+        "name": "Run 3",
         "img": "/gms/run3/favicon.ico",
         "place": 15,
         "url": "/gms/run3/index.html"
     },
     {
-        "game": "Tunnel Rush",
+        "name": "Tunnel Rush",
         "img": "/gms/tunnelrush/favicon.ico",
         "place": 16,
         "url": "/gms/tunnelrush/index.html"
     },
     {
-        "game": "Tomb Of The Mask",
+        "name": "Tomb Of The Mask",
         "img": "/gms/totm/favicon.ico",
         "place": 17,
         "url": "/gms/totm/index.html"
     },
     {
-        "game": "The Legend Of Zelda Majora's Mask",
+        "name": "The Legend Of Zelda Majora's Mask",
         "img": "/gms/tlozmjm/favicon.ico",
         "place": 18,
         "url": "/gms/tlozmjm/index.html"
     },
     {
-        "game": "Terraria",
+        "name": "Terraria",
         "img": "/gms/terraria/favicon.ico",
         "place": 19,
         "url": "/gms/terraria/index.html"
     },
     {
-        "game": "Retro Bowl",
+        "name": "Retro Bowl",
         "img": "/gms/retrobowl/favicon.ico",
         "place": 20,
         "url": "/gms/retrobowl/index.html"
     },
     {
-        "game": "Pokemon Red",
+        "name": "Pokemon Red",
         "img": "/gms/pokered/favicon.ico",
         "place": 21,
         "url": "/gms/pokered/index.html"
     },
     {
-        "game": "Madalin Stunt Cars 2",
+        "name": "Madalin Stunt Cars 2",
         "img": "/gms/msc2/favicon.ico",
         "place": 22,
         "url": "/gms/msc2/index.html"
     },
     {
-        "game": "Getting Over It",
+        "name": "Getting Over It",
         "img": "/gms/goi/favicon.ico",
         "place": 23,
         "url": "/gms/goi/index.html"
     },
     {
-        "game": "A Difficult Gαme About Climbing",
+        "name": "A Difficult Gαme About Climbing",
         "img": "/gms/adgac/favicon.ico",
         "place": 24,
         "url": "/gms/adgac/index.html"
     },
     {
-        "game": "Angry Birds",
+        "name": "Angry Birds",
         "img": "/gms/abirds/favicon.ico",
         "place": 25,
         "url": "/gms/abirds/index.html"
     },
     {
-        "game": "Basketball Stars",
+        "name": "Basketball Stars",
         "img": "/gms/bkstars/favicon.ico",
         "place": 26,
         "url": "/gms/bkstars/index.html"
     },
     {
-        "game": "BitLife",
+        "name": "BitLife",
         "img": "/gms/bitlife/favicon.ico",
         "place": 27,
         "url": "/gms/bitlife/index.html"
     },
     {
-        "game": "Block Blast",
+        "name": "Block Blast",
         "img": "/gms/bblast/favicon.ico",
         "place": 28,
         "url": "/gms/bblast/index.html"
     },
     {
-        "game": "Cookie Clicker",
+        "name": "Cookie Clicker",
         "img": "/gms/cclick/favicon.ico",
         "place": 29,
         "url": "/gms/cclick/index.html"
     },
     {
-        "game": "Crossy Road",
+        "name": "Crossy Road",
         "img": "/gms/crossyroad/favicon.ico",
         "place": 30,
         "url": "/gms/crossyroad/index.html"
     },
     {
-        "game": "BuildNow.gg",
+        "name": "BuildNow.gg",
         "img": "/gms/buildnow/favicon.ico",
         "place": 31,
         "url": "/gms/buildnow/index.html"
     },
     {
-        "game": "Rocket League",
+        "name": "Rocket League",
         "img": "/gms/carsoccer/favicon.ico",
         "place": 32,
         "url": "/gms/carsoccer/index.html"
     }
     {
-        "game": "DELTARUNE",
+        "name": "DELTARUNE",
         "img": "/gms/deltarune/Deltarune.webp",
         "place": 33,
         "url": "/gms/deltarune/index.html"
