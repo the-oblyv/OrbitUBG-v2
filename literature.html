@@ -10,124 +10,154 @@
 
 <style>
 body {
+    margin:0;
     font-family: Arial, sans-serif;
-    background: #111;
-    color: #fff;
-    margin: 0;
-    height: 100vh;
-    overflow: hidden;
+    background:#111;
+    color:#fff;
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+}
+
+#sidebar {
+    position:fixed;
+    left:0;
+    top:0;
+    height:100vh;
+    width:180px;
 }
 
 #main {
-    margin-left: 180px;
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    transition: margin-left 0.2s ease;
+    margin-left:180px;
+    height:100vh;
+    display:flex;
+    flex-direction:column;
 }
 
-#sidebar.collapsed ~ #main {
-    margin-left: 60px;
-}
-
-.topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px;
-}
-
-.chat-tabs {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    padding: 8px 10px;
-    border-bottom: 1px solid #222;
+/* CHAT TABS */
+.tabs {
+    display:flex;
+    gap:8px;
+    padding:10px;
+    overflow-x:auto;
+    border-bottom:1px solid #222;
+    background:#111;
 }
 
 .tab {
-    background: #1c1c1c;
-    padding: 6px 12px;
-    border-radius: 10px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    white-space: nowrap;
-    transition: 0.2s;
+    background:#1c1c1c;
+    padding:8px 12px;
+    border-radius:10px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    white-space:nowrap;
+    position:relative;
+    transition:.15s;
 }
 
-.tab:hover { background: #2a2a2a; }
+.tab:hover {
+    background:#222;
+}
 
-.tab.active { background: #967BB6; }
+.tab.active {
+    background:#967BB6;
+}
 
 .tab i {
-    opacity: 0;
-    transition: 0.2s;
+    font-size:12px;
+    opacity:0;
+    transition:.15s;
 }
 
-.tab:hover i { opacity: 1; }
+.tab:hover i {
+    opacity:1;
+}
+
+/* CHAT AREA */
+.chat {
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+}
 
 .messages {
-    flex: 1;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: 15px;
+    flex:1;
+    overflow:auto;
+    padding:16px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
 }
 
 .msg {
-    max-width: 70%;
-    padding: 10px;
-    border-radius: 10px;
-    white-space: pre-wrap;
-    line-height: 1.5;
+    max-width:70%;
+    padding:10px;
+    border-radius:10px;
+    line-height:1.4;
+    white-space:pre-wrap;
 }
 
-.user { align-self: flex-end; background: #967BB6; }
+.user {
+    align-self:flex-end;
+    background:#967BB6;
+}
 
-.bot { align-self: flex-start; background: #1c1c1c; }
+.bot {
+    align-self:flex-start;
+    background:#1c1c1c;
+}
 
+/* INPUT */
 .input {
-    display: flex;
-    gap: 10px;
-    padding: 10px;
-    border-top: 1px solid #222;
+    display:flex;
+    gap:10px;
+    padding:10px;
+    border-top:1px solid #222;
 }
 
 .input input {
-    flex: 1;
-    padding: 10px;
-    border-radius: 10px;
-    border: none;
-    background: #1c1c1c;
-    color: white;
+    flex:1;
+    padding:10px;
+    border:none;
+    border-radius:10px;
+    background:#1c1c1c;
+    color:#fff;
+    outline:none;
 }
 
 button {
-    padding: 10px;
-    border: none;
-    border-radius: 10px;
-    background: #967BB6;
-    color: white;
-    cursor: pointer;
+    background:#967BB6;
+    border:none;
+    color:#fff;
+    padding:10px 12px;
+    border-radius:10px;
+    cursor:pointer;
 }
 
-pre {
-    background: #0d0d0d;
-    padding: 10px;
-    border-radius: 8px;
-    overflow-x: auto;
+/* TYPING */
+.typing {
+    display:inline-flex;
+    gap:4px;
+    align-items:center;
 }
 
-.typing::after {
-    content: "▍";
-    animation: blink 0.8s infinite;
+.dot {
+    width:6px;
+    height:6px;
+    background:#aaa;
+    border-radius:50%;
+    animation:bounce 1s infinite;
 }
 
-@keyframes blink {
-    50% { opacity: 0; }
+.dot:nth-child(2){animation-delay:.2s;}
+.dot:nth-child(3){animation-delay:.4s;}
+
+@keyframes bounce {
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-4px);}
 }
 </style>
 </head>
@@ -138,23 +168,16 @@ pre {
 
 <div id="main">
 
-<div class="topbar">
-    <div>OrbitUBG AI</div>
-    <div style="display:flex;gap:10px;">
-        <button onclick="newChat()"><i class="fa-solid fa-plus"></i></button>
-        <button onclick="deleteChat()"><i class="fa-solid fa-trash"></i></button>
-        <button onclick="toggleTemp()" id="tempToggle">Temp OFF</button>
+    <div class="tabs" id="tabs"></div>
+
+    <div class="chat">
+        <div class="messages" id="messages"></div>
+
+        <div class="input">
+            <input id="input" placeholder="Ask something...">
+            <button onclick="send()"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
     </div>
-</div>
-
-<div class="chat-tabs" id="tabs"></div>
-
-<div class="messages" id="messages"></div>
-
-<div class="input">
-    <input id="input" placeholder="Ask something...">
-    <button onclick="send()"><i class="fa-solid fa-paper-plane"></i></button>
-</div>
 
 </div>
 
@@ -163,124 +186,109 @@ pre {
 <script>
 let chats = JSON.parse(localStorage.getItem("orbit_ai") || "[]");
 let current = 0;
-let temp = false;
 
-const messagesDiv = document.getElementById("messages");
-const input = document.getElementById("input");
 const tabs = document.getElementById("tabs");
+const messages = document.getElementById("messages");
+const input = document.getElementById("input");
 
 function save(){
-    if(!temp){
-        localStorage.setItem("orbit_ai", JSON.stringify(chats));
-    }
-}
-
-function ensureValidState(){
-    if(chats.length === 0){
-        chats = [{name:"Chat",messages:[]}];
-    }
-    if(current < 0) current = 0;
-    if(current >= chats.length) current = chats.length - 1;
+    localStorage.setItem("orbit_ai", JSON.stringify(chats));
 }
 
 function newChat(){
-    chats.unshift({name:"Chat",messages:[]});
+    chats.unshift({ name:"New Chat", messages:[] });
     current = 0;
-    save();
-    render();
+    renderAll();
 }
 
-function deleteChat(){
-    chats.splice(current,1);
-
+function deleteChat(i){
+    chats.splice(i,1);
     if(chats.length === 0){
-        chats = [{name:"Chat",messages:[]}];
+        chats.push({name:"New Chat", messages:[]});
     }
-
-    ensureValidState();
-    save();
-    render();
+    current = 0;
+    renderAll();
 }
 
 function renameChat(i){
     const name = prompt("Rename chat:", chats[i].name);
-
-    if(name && name.trim()){
-        chats[i].name = name.trim();
-        save();
-        render();
+    if(name){
+        chats[i].name = name;
+        renderTabs();
     }
 }
 
 function selectChat(i){
     current = i;
-    render();
-}
-
-function toggleTemp(){
-    temp = !temp;
-    document.getElementById("tempToggle").textContent = temp ? "Temp ON" : "Temp OFF";
+    renderChat();
+    renderTabs();
 }
 
 function renderTabs(){
     tabs.innerHTML = "";
 
     chats.forEach((c,i)=>{
-        const div = document.createElement("div");
-        div.className = "tab" + (i === current ? " active" : "");
+        const tab = document.createElement("div");
+        tab.className = "tab" + (i===current?" active":"");
 
-        div.innerHTML = `
-            <span onclick="selectChat(${i})">${c.name}</span>
-            <i class="fa-solid fa-pen" onclick="renameChat(${i})"></i>
+        tab.innerHTML = `
+            ${c.name}
+            <i class="fa-solid fa-pen"></i>
+            <i class="fa-solid fa-trash"></i>
         `;
 
-        tabs.appendChild(div);
+        tab.onclick = (e)=>{
+            if(e.target.classList.contains("fa-trash")){
+                deleteChat(i);
+                return;
+            }
+            if(e.target.classList.contains("fa-pen")){
+                renameChat(i);
+                return;
+            }
+            selectChat(i);
+        };
+
+        tabs.appendChild(tab);
     });
 }
 
-function markdown(text){
+function md(text){
     return text
-        .replace(/```([\s\S]*?)```/g,"<pre><code>$1</code></pre>")
+        .replace(/```([\s\S]*?)```/g,"<pre>$1</pre>")
         .replace(/\*\*(.*?)\*\*/g,"<b>$1</b>")
-        .replace(/\*(.*?)\*/g,"<i>$1</i>")
-        .replace(/\n/g,"<br>");
+        .replace(/\*(.*?)\*/g,"<i>$1</i>");
 }
 
-function renderMessages(){
-    ensureValidState();
-
-    messagesDiv.innerHTML = "";
+function renderChat(){
+    messages.innerHTML = "";
 
     chats[current].messages.forEach(m=>{
         const div = document.createElement("div");
-        div.className = "msg " + (m.role === "user" ? "user" : "bot");
-        div.innerHTML = markdown(m.content);
-        messagesDiv.appendChild(div);
+        div.className = "msg " + (m.role==="user"?"user":"bot");
+        div.innerHTML = md(m.content);
+        messages.appendChild(div);
     });
 
-    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    messages.scrollTop = messages.scrollHeight;
 }
 
-async function typeText(element, text){
-    element.classList.remove("typing");
+function typingAnim(){
+    const div = document.createElement("div");
+    div.className = "msg bot";
 
-    let i = 0;
-    element.innerHTML = "";
+    div.innerHTML = `
+        <div class="typing">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+    `;
 
-    return new Promise(resolve=>{
-        const interval = setInterval(()=>{
-            element.innerHTML = markdown(text.slice(0,i));
-            i++;
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
 
-            messagesDiv.scrollTop = messagesDiv.scrollHeight;
-
-            if(i > text.length){
-                clearInterval(interval);
-                element.innerHTML = markdown(text);
-                resolve();
-            }
-        }, 10);
-    });
+    return div;
 }
 
 async function send(){
@@ -288,44 +296,49 @@ async function send(){
     if(!text) return;
 
     chats[current].messages.push({role:"user",content:text});
-    input.value = "";
-    renderMessages();
+    input.value="";
 
-    const bot = document.createElement("div");
-    bot.className = "msg bot typing";
-    messagesDiv.appendChild(bot);
+    renderChat();
 
-    try{
+    const loader = typingAnim();
+
+    try {
         const res = await fetch("/api/chat",{
             method:"POST",
-            headers:{ "Content-Type":"application/json" },
-            body: JSON.stringify({messages: chats[current].messages})
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({messages:chats[current].messages})
         });
 
         const data = await res.json();
-        const reply = data.reply || "Error";
 
-        await typeText(bot, reply);
+        loader.remove();
 
-        chats[current].messages.push({role:"assistant",content:reply});
+        chats[current].messages.push({
+            role:"assistant",
+            content:data.reply || "Error"
+        });
+
         save();
-
-    }catch{
-        bot.textContent = "Error";
+        renderChat();
+    } catch {
+        loader.remove();
     }
-
-    messagesDiv.scrollTop = messagesDiv.scrollHeight;
 }
 
-if(chats.length === 0){
-    chats = [{name:"Chat",messages:[]}];
+function renderAll(){
+    save();
+    renderTabs();
+    renderChat();
 }
 
-renderTabs();
-renderMessages();
+if(chats.length===0){
+    chats.push({name:"New Chat",messages:[]});
+}
 
-input.addEventListener("keydown",e=>{
-    if(e.key === "Enter") send();
+renderAll();
+
+input.addEventListener("keydown",(e)=>{
+    if(e.key==="Enter")send();
 });
 </script>
 
