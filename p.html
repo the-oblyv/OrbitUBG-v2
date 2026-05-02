@@ -19,11 +19,6 @@ body {
 #main {
     margin-left: 180px;
     padding: 20px;
-    transition: margin-left 0.2s ease;
-}
-
-#sidebar.collapsed ~ #main {
-    margin-left: 60px;
 }
 
 .hero {
@@ -43,26 +38,14 @@ iframe {
     display: flex;
     gap: 12px;
     margin-top: 16px;
-    flex-wrap: wrap;
     justify-content: center;
 }
 
 .btn {
-    display: flex;
-    align-items: center;
-    gap: 8px;
     padding: 10px 16px;
     border-radius: 10px;
     background: #1c1c1c;
-    color: #fff;
-    text-decoration: none;
     cursor: pointer;
-    transition: 0.2s;
-}
-
-.btn:hover {
-    background: #222;
-    transform: scale(1.05);
 }
 </style>
 </head>
@@ -76,13 +59,8 @@ iframe {
         <iframe id="frame"></iframe>
 
         <div class="controls">
-            <div class="btn" id="fullscreenBtn">
-                <i class="fa-solid fa-expand"></i> Fullscreen
-            </div>
-
-            <div class="btn" id="blankBtn">
-                <i class="fa-solid fa-arrow-up-right-from-square"></i> About:Blank
-            </div>
+            <div class="btn" id="fullscreenBtn">Fullscreen</div>
+            <div class="btn" id="blankBtn">About:Blank</div>
         </div>
     </div>
 </div>
@@ -91,12 +69,12 @@ iframe {
 const frame = document.getElementById("frame");
 
 const params = new URLSearchParams(location.search);
-const gameName = params.get("g");
+const gameName = decodeURIComponent(params.get("g") || "");
 
 fetch("gms.json")
 .then(res => res.json())
 .then(data => {
-    const game = data.find(g => g.game === gameName);
+    const game = data.find(g => g.name === gameName);
 
     if (!game) {
         frame.srcdoc = "<h1 style='color:white;text-align:center;'>Game not found</h1>";
@@ -107,16 +85,13 @@ fetch("gms.json")
 });
 
 document.getElementById("fullscreenBtn").onclick = () => {
-    frame.requestFullscreen?.();
+    if (frame.requestFullscreen) frame.requestFullscreen();
 };
 
 document.getElementById("blankBtn").onclick = () => {
     const win = window.open("about:blank");
 
-    if (!win) {
-        alert("Popup blocked");
-        return;
-    }
+    if (!win) return alert("Popup blocked");
 
     win.document.write(`
         <style>
