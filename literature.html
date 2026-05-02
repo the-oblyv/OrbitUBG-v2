@@ -19,6 +19,9 @@ body {
 #main {
     margin-left: 180px;
     padding: 20px;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
     transition: margin-left 0.2s ease;
 }
 
@@ -33,13 +36,33 @@ body {
     margin-bottom:10px;
 }
 
+.tabs {
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    margin-bottom:10px;
+}
+
+.tab {
+    padding:6px 12px;
+    background:#1c1c1c;
+    border-radius:8px;
+    cursor:pointer;
+    white-space:nowrap;
+    font-size:14px;
+}
+
+.tab.active {
+    background:#967BB6;
+}
+
 .messages {
-    height:60vh;
+    flex:1;
     overflow:auto;
     display:flex;
     flex-direction:column;
     gap:12px;
-    margin-bottom:10px;
+    padding-right:4px;
 }
 
 .msg {
@@ -61,6 +84,7 @@ body {
 .input {
     display:flex;
     gap:10px;
+    margin-top:10px;
 }
 
 .input input {
@@ -107,6 +131,8 @@ button {
         </div>
     </div>
 
+    <div class="tabs" id="tabs"></div>
+
     <div class="messages" id="messages"></div>
 
     <div class="input">
@@ -126,7 +152,9 @@ let current = 0;
 let temp = false;
 
 const messagesDiv = document.getElementById("messages");
+const tabsDiv = document.getElementById("tabs");
 const input = document.getElementById("input");
+
 
 function newChat(){
     chats.unshift([]);
@@ -142,11 +170,9 @@ function deleteChat(){
 
     if(chats.length === 0){
         chats = [[]];
-        current = 0;
-    } else {
-        current = 0;
     }
 
+    current = 0;
     save();
     render();
 }
@@ -163,7 +189,24 @@ function save(){
 }
 
 
-function render(){
+function renderTabs(){
+    tabsDiv.innerHTML = "";
+
+    chats.forEach((_, i) => {
+        const tab = document.createElement("div");
+        tab.className = "tab" + (i === current ? " active" : "");
+        tab.textContent = "Chat " + (i + 1);
+
+        tab.onclick = () => {
+            current = i;
+            render();
+        };
+
+        tabsDiv.appendChild(tab);
+    });
+}
+
+function renderMessages(){
     messagesDiv.innerHTML = "";
 
     chats[current].forEach(m=>{
@@ -174,6 +217,11 @@ function render(){
     });
 
     messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+
+function render(){
+    renderTabs();
+    renderMessages();
 }
 
 
@@ -219,6 +267,7 @@ input.addEventListener("keydown", e=>{
     if(e.key === "Enter") send();
 });
 </script>
+
 <script src="script.js"></script>
 </body>
 </html>
