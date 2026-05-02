@@ -5,196 +5,196 @@
         "place": 1,
         "url": "/gms/1/index.html"
     },
-    { 
+    {
         "name": "2048",
         "img": "/gms/2048/favicon.ico",
         "place": 2,
         "url": "/gms/2048/index.html"
     },
     {
-        "name": "Universal Paperclips",
-        "img": "/gms/paperclips/title.png",
-        "place": 3,
-        "url": "/gms/paperclips/index.html"
-    },
-    {
-        "name": "Slope",
-        "img": "/gms/slope/favicon.ico",
-        "place": 4,
-        "url": "/gms/slope/index.html"
-    },
-    {
-        "name": "Eaglercraft (1.8.8)",
-        "img": "/gms/eg1/favicon.ico",
-        "place": 5,
-        "url": "/gms/eg1/index.html"
-    },
-    {
-        "name": "Super Mario 64",
-        "img": "/gms/mario64/favicon.ico",
-        "place": 6,
-        "url": "/gms/mario64/index.html"
-    },
-    {
-        "name": "Snake",
-        "img": "/gms/slither/favicon.ico",
-        "place": 7,
-        "url": "/gms/slither/index.html"
-    },
-    {
-        "name": "Pokemon Emerald",
-        "img": "/gms/pokeemr/favicon.ico",
-        "place": 8,
-        "url": "/gms/pokeemr/index.html"
-    },
-    {
-        "name": "Five Nights At Freddy's",
-        "img": "/gms/fnaf1/favicon.ico",
-        "place": 9,
-        "url": "/gms/fnaf1/index.html"
-    },
-    {
-        "name": "ULTRAKILL",
-        "img": "/gms/ultrakill/favicon.ico",
-        "place": 10,
-        "url": "/gms/ultrakill/index.html"
-    },
-    {
-        "name": "Iron Lung",
-        "img": "/gms/ironlung/favicon.ico",
-        "place": 11,
-        "url": "/gms/ironlung/index.html"
-    },
-    {
-        "name": "Hollow Knight",
-        "img": "/gms/hollowknight/favicon.ico",
-        "place": 12,
-        "url": "/gms/hollowknight/index.html"
-    },
-    {
-        "name": "Buckshot Roulette",
-        "img": "/gms/bsr/favicon.ico",
-        "place": 13,
-        "url": "/gms/bsr/index.html"
-    },
-    {
-        "name": "The Legend of Zelda Ocarina of Time",
-        "img": "/gms/oot/favicon.ico",
-        "place": 14,
-        "url": "/gms/oot/index.html"
-    },
-    {
-        "name": "Run 3",
-        "img": "/gms/run3/favicon.ico",
-        "place": 15,
-        "url": "/gms/run3/index.html"
-    },
-    {
-        "name": "Tunnel Rush",
-        "img": "/gms/tunnelrush/favicon.ico",
-        "place": 16,
-        "url": "/gms/tunnelrush/index.html"
-    },
-    {
-        "name": "Tomb Of The Mask",
-        "img": "/gms/totm/favicon.ico",
-        "place": 17,
-        "url": "/gms/totm/index.html"
-    },
-    {
-        "name": "The Legend Of Zelda Majora's Mask",
-        "img": "/gms/tlozmjm/favicon.ico",
-        "place": 18,
-        "url": "/gms/tlozmjm/index.html"
-    },
-    {
-        "name": "Terraria",
-        "img": "/gms/terraria/favicon.ico",
-        "place": 19,
-        "url": "/gms/terraria/index.html"
-    },
-    {
-        "name": "Retro Bowl",
-        "img": "/gms/retrobowl/favicon.ico",
-        "place": 20,
-        "url": "/gms/retrobowl/index.html"
-    },
-    {
-        "name": "Pokemon Red",
-        "img": "/gms/pokered/favicon.ico",
-        "place": 21,
-        "url": "/gms/pokered/index.html"
-    },
-    {
-        "name": "Madalin Stunt Cars 2",
-        "img": "/gms/msc2/favicon.ico",
-        "place": 22,
-        "url": "/gms/msc2/index.html"
-    },
-    {
-        "name": "Getting Over It",
-        "img": "/gms/goi/favicon.ico",
-        "place": 23,
-        "url": "/gms/goi/index.html"
-    },
-    {
         "name": "A Difficult Gαme About Climbing",
         "img": "/gms/adgac/favicon.ico",
-        "place": 24,
+        "place": 3,
         "url": "/gms/adgac/index.html"
     },
     {
         "name": "Angry Birds",
         "img": "/gms/abirds/favicon.ico",
-        "place": 25,
+        "place": 4,
         "url": "/gms/abirds/index.html"
     },
     {
         "name": "Basketball Stars",
         "img": "/gms/bkstars/favicon.ico",
-        "place": 26,
+        "place": 5,
         "url": "/gms/bkstars/index.html"
     },
     {
         "name": "BitLife",
         "img": "/gms/bitlife/favicon.ico",
-        "place": 27,
+        "place": 6,
         "url": "/gms/bitlife/index.html"
     },
     {
         "name": "Block Blast",
         "img": "/gms/bblast/favicon.ico",
-        "place": 28,
+        "place": 7,
         "url": "/gms/bblast/index.html"
+    },
+    {
+        "name": "Buckshot Roulette",
+        "img": "/gms/bsr/favicon.ico",
+        "place": 8,
+        "url": "/gms/bsr/index.html"
+    },
+    {
+        "name": "BuildNow.gg",
+        "img": "/gms/buildnow/favicon.ico",
+        "place": 9,
+        "url": "/gms/buildnow/index.html"
     },
     {
         "name": "Cookie Clicker",
         "img": "/gms/cclick/favicon.ico",
-        "place": 29,
+        "place": 10,
         "url": "/gms/cclick/index.html"
     },
     {
         "name": "Crossy Road",
         "img": "/gms/crossyroad/favicon.ico",
-        "place": 30,
+        "place": 11,
         "url": "/gms/crossyroad/index.html"
     },
     {
-        "name": "BuildNow.gg",
-        "img": "/gms/buildnow/favicon.ico",
-        "place": 31,
-        "url": "/gms/buildnow/index.html"
+        "name": "DELTARUNE",
+        "img": "/gms/deltarune/Deltarune.webp",
+        "place": 12,
+        "url": "/gms/deltarune/index.html"
+    },
+    {
+        "name": "Eaglercraft (1.8.8)",
+        "img": "/gms/eg1/favicon.ico",
+        "place": 13,
+        "url": "/gms/eg1/index.html"
+    },
+    {
+        "name": "Five Nights At Freddy's",
+        "img": "/gms/fnaf1/favicon.ico",
+        "place": 14,
+        "url": "/gms/fnaf1/index.html"
+    },
+    {
+        "name": "Getting Over It",
+        "img": "/gms/goi/favicon.ico",
+        "place": 15,
+        "url": "/gms/goi/index.html"
+    },
+    {
+        "name": "Hollow Knight",
+        "img": "/gms/hollowknight/favicon.ico",
+        "place": 16,
+        "url": "/gms/hollowknight/index.html"
+    },
+    {
+        "name": "Iron Lung",
+        "img": "/gms/ironlung/favicon.ico",
+        "place": 17,
+        "url": "/gms/ironlung/index.html"
+    },
+    {
+        "name": "Madalin Stunt Cars 2",
+        "img": "/gms/msc2/favicon.ico",
+        "place": 18,
+        "url": "/gms/msc2/index.html"
+    },
+    {
+        "name": "Pokemon Emerald",
+        "img": "/gms/pokeemr/favicon.ico",
+        "place": 19,
+        "url": "/gms/pokeemr/index.html"
+    },
+    {
+        "name": "Pokemon Red",
+        "img": "/gms/pokered/favicon.ico",
+        "place": 20,
+        "url": "/gms/pokered/index.html"
+    },
+    {
+        "name": "Retro Bowl",
+        "img": "/gms/retrobowl/favicon.ico",
+        "place": 21,
+        "url": "/gms/retrobowl/index.html"
     },
     {
         "name": "Rocket League",
         "img": "/gms/carsoccer/favicon.ico",
-        "place": 32,
+        "place": 22,
         "url": "/gms/carsoccer/index.html"
-    }
+    },
     {
-        "name": "DELTARUNE",
-        "img": "/gms/deltarune/Deltarune.webp",
+        "name": "Run 3",
+        "img": "/gms/run3/favicon.ico",
+        "place": 23,
+        "url": "/gms/run3/index.html"
+    },
+    {
+        "name": "Slope",
+        "img": "/gms/slope/favicon.ico",
+        "place": 24,
+        "url": "/gms/slope/index.html"
+    },
+    {
+        "name": "Snake",
+        "img": "/gms/slither/favicon.ico",
+        "place": 25,
+        "url": "/gms/slither/index.html"
+    },
+    {
+        "name": "Super Mario 64",
+        "img": "/gms/mario64/favicon.ico",
+        "place": 26,
+        "url": "/gms/mario64/index.html"
+    },
+    {
+        "name": "Terraria",
+        "img": "/gms/terraria/favicon.ico",
+        "place": 27,
+        "url": "/gms/terraria/index.html"
+    },
+    {
+        "name": "The Legend Of Zelda Majora's Mask",
+        "img": "/gms/tlozmjm/favicon.ico",
+        "place": 28,
+        "url": "/gms/tlozmjm/index.html"
+    },
+    {
+        "name": "The Legend of Zelda Ocarina of Time",
+        "img": "/gms/oot/favicon.ico",
+        "place": 29,
+        "url": "/gms/oot/index.html"
+    },
+    {
+        "name": "Tomb Of The Mask",
+        "img": "/gms/totm/favicon.ico",
+        "place": 30,
+        "url": "/gms/totm/index.html"
+    },
+    {
+        "name": "Tunnel Rush",
+        "img": "/gms/tunnelrush/favicon.ico",
+        "place": 31,
+        "url": "/gms/tunnelrush/index.html"
+    },
+    {
+        "name": "ULTRAKILL",
+        "img": "/gms/ultrakill/favicon.ico",
+        "place": 32,
+        "url": "/gms/ultrakill/index.html"
+    },
+    {
+        "name": "Universal Paperclips",
+        "img": "/gms/paperclips/title.png",
         "place": 33,
-        "url": "/gms/deltarune/index.html"
+        "url": "/gms/paperclips/index.html"
     }
 ]
