@@ -175,6 +175,14 @@ function save(){
     }
 }
 
+function ensureValidState(){
+    if(chats.length === 0){
+        chats = [{name:"Chat",messages:[]}];
+    }
+    if(current < 0) current = 0;
+    if(current >= chats.length) current = chats.length - 1;
+}
+
 function newChat(){
     chats.unshift({name:"Chat",messages:[]});
     current = 0;
@@ -184,18 +192,21 @@ function newChat(){
 
 function deleteChat(){
     chats.splice(current,1);
+
     if(chats.length === 0){
         chats = [{name:"Chat",messages:[]}];
     }
-    current = 0;
+
+    ensureValidState();
     save();
     render();
 }
 
 function renameChat(i){
     const name = prompt("Rename chat:", chats[i].name);
-    if(name){
-        chats[i].name = name;
+
+    if(name && name.trim()){
+        chats[i].name = name.trim();
         save();
         render();
     }
@@ -216,7 +227,7 @@ function renderTabs(){
 
     chats.forEach((c,i)=>{
         const div = document.createElement("div");
-        div.className = "tab" + (i===current?" active":"");
+        div.className = "tab" + (i === current ? " active" : "");
 
         div.innerHTML = `
             <span onclick="selectChat(${i})">${c.name}</span>
@@ -236,11 +247,13 @@ function markdown(text){
 }
 
 function renderMessages(){
+    ensureValidState();
+
     messagesDiv.innerHTML = "";
 
     chats[current].messages.forEach(m=>{
         const div = document.createElement("div");
-        div.className = "msg " + (m.role==="user"?"user":"bot");
+        div.className = "msg " + (m.role === "user" ? "user" : "bot");
         div.innerHTML = markdown(m.content);
         messagesDiv.appendChild(div);
     });
@@ -304,15 +317,15 @@ async function send(){
     messagesDiv.scrollTop = messagesDiv.scrollHeight;
 }
 
-if(chats.length===0){
-    chats=[{name:"Chat",messages:[]}];
+if(chats.length === 0){
+    chats = [{name:"Chat",messages:[]}];
 }
 
 renderTabs();
 renderMessages();
 
 input.addEventListener("keydown",e=>{
-    if(e.key==="Enter") send();
+    if(e.key === "Enter") send();
 });
 </script>
 
