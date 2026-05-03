@@ -125,7 +125,7 @@ button {
 </div>
 
 </div>
-
+<script src="frame.js"></script>
 <script>
 let chats = [{messages:[]}];
 let current = 0;
@@ -203,10 +203,29 @@ function render(){
 }
 
 file.onchange = ()=>{
+    const f = file.files[0];
+    if(!f) return;
+
+    if(f.size > 5 * 1024 * 1024){
+        alert("Image too large (max 5MB)");
+        return;
+    }
+
     const reader = new FileReader();
-    reader.onload = e => pendingImage = e.target.result;
-    reader.readAsDataURL(file.files[0]);
+    reader.onload = e => {
+        pendingImage = e.target.result;
+        previewImage();
+    };
+    reader.readAsDataURL(f);
 };
+
+function previewImage(){
+    const preview = document.createElement("div");
+    preview.className = "msg user";
+    preview.innerHTML = `<img src="${pendingImage}" style="opacity:0.7">`;
+    messagesDiv.appendChild(preview);
+    messagesDiv.scrollTop=messagesDiv.scrollHeight;
+}
 
 async function send(){
     const text=input.value.trim();
@@ -214,26 +233,35 @@ async function send(){
 
     chats[current].messages.push({
         role:"user",
-        content:text + (pendingImage ? `\n\n[image attached]` : ""),
+        content:text,
         image:pendingImage
     });
 
     input.value="";
     pendingImage=null;
+    file.value="";
     render();
 
-    const res = await fetch("/api/chat",{
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({messages:chats[current].messages})
-    });
+    try{
+        const res = await fetch("/api/chat",{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({messages:chats[current].messages})
+        });
 
-    const data = await res.json();
+        const data = await res.json();
 
-    chats[current].messages.push({
-        role:"assistant",
-        content:data.reply
-    });
+        chats[current].messages.push({
+            role:"assistant",
+            content:data.reply
+        });
+
+    }catch{
+        chats[current].messages.push({
+            role:"assistant",
+            content:"Error contacting AI"
+        });
+    }
 
     render();
 }
@@ -252,6 +280,6 @@ input.addEventListener("keydown",e=>{
 
 render();
 </script>
-
+    <script src="script.js"></script>
 </body>
 </html>
