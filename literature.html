@@ -61,9 +61,6 @@ body {
     padding:8px 12px;
     border-radius:10px;
     cursor:pointer;
-    display:flex;
-    align-items:center;
-    gap:8px;
     white-space:nowrap;
 }
 
@@ -125,6 +122,12 @@ code {
     border-radius:6px;
 }
 
+.msg img {
+    max-width:100%;
+    border-radius:10px;
+    margin-top:8px;
+}
+
 .input {
     display:flex;
     gap:10px;
@@ -175,6 +178,10 @@ button {
 <div class="messages" id="messages"></div>
 
 <div class="input">
+    <input type="file" id="fileInput" accept="image/*" style="display:none">
+    <button onclick="document.getElementById('fileInput').click()">
+        <i class="fa fa-image"></i>
+    </button>
     <textarea id="input" placeholder="Ask something..."></textarea>
     <button onclick="send()"><i class="fa fa-paper-plane"></i></button>
 </div>
@@ -190,6 +197,9 @@ let current = 0;
 const messagesDiv = document.getElementById("messages");
 const tabsDiv = document.getElementById("tabs");
 const input = document.getElementById("input");
+const fileInput = document.getElementById("fileInput");
+
+let pendingImage = null;
 
 function save(){
     localStorage.setItem("orbit_ai", JSON.stringify(chats));
@@ -273,7 +283,19 @@ function renderMessages(){
     chats[current].messages.forEach(m=>{
         const div = document.createElement("div");
         div.className = "msg " + (m.role==="user"?"user":"bot");
-        div.innerHTML = md(m.content);
+
+        if(m.image){
+            const img = document.createElement("img");
+            img.src = m.image;
+            div.appendChild(img);
+        }
+
+        if(m.content){
+            const content = document.createElement("div");
+            content.innerHTML = md(m.content);
+            div.appendChild(content);
+        }
+
         messagesDiv.appendChild(div);
     });
 
@@ -286,12 +308,31 @@ function renderAll(){
     renderMessages();
 }
 
+fileInput.onchange = ()=>{
+    const file = fileInput.files[0];
+    if(!file) return;
+
+    const reader = new FileReader();
+    reader.onload = e=>{
+        pendingImage = e.target.result;
+    };
+    reader.readAsDataURL(file);
+};
+
 async function send(){
     const text = input.value.trim();
-    if(!text) return;
 
-    chats[current].messages.push({role:"user", content:text});
+    if(!text && !pendingImage) return;
+
+    chats[current].messages.push({
+        role:"user",
+        content:text,
+        image:pendingImage
+    });
+
     input.value = "";
+    pendingImage = null;
+    fileInput.value = "";
     autoResize();
     renderMessages();
 
