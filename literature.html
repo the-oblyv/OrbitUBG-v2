@@ -65,21 +65,10 @@ body {
     align-items:center;
     gap:8px;
     white-space:nowrap;
-    position:relative;
 }
 
 .tab.active {
     background:#967BB6;
-}
-
-.tab i {
-    font-size:12px;
-    opacity:0;
-    transition:0.2s;
-}
-
-.tab:hover i {
-    opacity:1;
 }
 
 .messages {
@@ -99,19 +88,6 @@ body {
     word-wrap:break-word;
 }
 
-.msg pre {
-    background:#000;
-    padding:10px;
-    border-radius:8px;
-    overflow:auto;
-}
-
-.msg code {
-    background:#000;
-    padding:2px 6px;
-    border-radius:6px;
-}
-
 .user {
     align-self:flex-end;
     background:#967BB6;
@@ -120,6 +96,33 @@ body {
 .bot {
     align-self:flex-start;
     background:#1c1c1c;
+}
+
+pre {
+    background:#000;
+    padding:12px;
+    border-radius:10px;
+    overflow:auto;
+    position:relative;
+}
+
+.copy-btn {
+    position:absolute;
+    top:6px;
+    right:6px;
+    background:#222;
+    border:none;
+    color:#fff;
+    padding:4px 8px;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:12px;
+}
+
+code {
+    background:#000;
+    padding:2px 6px;
+    border-radius:6px;
 }
 
 .input {
@@ -149,23 +152,6 @@ button {
     background:#967BB6;
     color:white;
     cursor:pointer;
-}
-
-.typing {
-    display:inline-block;
-}
-
-.typing span {
-    display:inline-block;
-    animation:bounce 1.2s infinite;
-}
-
-.typing span:nth-child(2){animation-delay:0.2s}
-.typing span:nth-child(3){animation-delay:0.4s}
-
-@keyframes bounce {
-    0%,100%{transform:translateY(0);opacity:0.4}
-    50%{transform:translateY(-4px);opacity:1}
 }
 </style>
 </head>
@@ -226,15 +212,6 @@ function deleteChat(){
     renderAll();
 }
 
-function renameChat(i){
-    const name = prompt("Rename chat:", chats[i].name);
-    if(name){
-        chats[i].name = name;
-        save();
-        renderTabs();
-    }
-}
-
 function selectChat(i){
     current = i;
     renderAll();
@@ -242,24 +219,51 @@ function selectChat(i){
 
 function renderTabs(){
     tabsDiv.innerHTML = "";
-
     chats.forEach((c,i)=>{
         const tab = document.createElement("div");
         tab.className = "tab" + (i===current?" active":"");
-
-        tab.innerHTML = `
-            <span>${c.name}</span>
-            <i class="fa fa-pen"></i>
-        `;
-
+        tab.textContent = c.name;
         tab.onclick = ()=>selectChat(i);
-
-        tab.querySelector("i").onclick = (e)=>{
-            e.stopPropagation();
-            renameChat(i);
-        };
-
         tabsDiv.appendChild(tab);
+    });
+}
+
+function escapeHTML(str){
+    return str.replace(/[&<>"']/g, m => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"
+    }[m]));
+}
+
+function md(text){
+    text = escapeHTML(text);
+
+    text = text.replace(/```([\s\S]*?)```/g,(m,code)=>{
+        return `<pre><button class="copy-btn">Copy</button><code>${code}</code></pre>`;
+    });
+
+    text = text.replace(/^###### (.*)$/gm,"<h6>$1</h6>");
+    text = text.replace(/^##### (.*)$/gm,"<h5>$1</h5>");
+    text = text.replace(/^#### (.*)$/gm,"<h4>$1</h4>");
+    text = text.replace(/^### (.*)$/gm,"<h3>$1</h3>");
+    text = text.replace(/^## (.*)$/gm,"<h2>$1</h2>");
+    text = text.replace(/^# (.*)$/gm,"<h1>$1</h1>");
+
+    text = text.replace(/\*\*(.*?)\*\*/g,"<b>$1</b>");
+    text = text.replace(/\*(.*?)\*/g,"<i>$1</i>");
+    text = text.replace(/`([^`]+)`/g,"<code>$1</code>");
+
+    text = text.replace(/\n/g,"<br>");
+    return text;
+}
+
+function attachCopy(){
+    document.querySelectorAll(".copy-btn").forEach(btn=>{
+        btn.onclick = ()=>{
+            const code = btn.nextElementSibling.innerText;
+            navigator.clipboard.writeText(code);
+            btn.textContent = "Copied!";
+            setTimeout(()=>btn.textContent="Copy",1000);
+        };
     });
 }
 
@@ -273,23 +277,13 @@ function renderMessages(){
         messagesDiv.appendChild(div);
     });
 
+    attachCopy();
     messagesDiv.scrollTop = messagesDiv.scrollHeight;
 }
 
 function renderAll(){
     renderTabs();
     renderMessages();
-}
-
-function md(t){
-    return t
-    .replace(/```([\s\S]*?)```/g,"<pre><code>$1</code></pre>")
-    .replace(/`([^`]+)`/g,"<code>$1</code>")
-    .replace(/\*\*(.*?)\*\*/g,"<b>$1</b>")
-    .replace(/\*(.*?)\*/g,"<i>$1</i>")
-    .replace(/^\s*-\s+(.*)$/gm,"<li>$1</li>")
-    .replace(/(<li>.*<\/li>)/g,"<ul>$1</ul>")
-    .replace(/\n/g,"<br>");
 }
 
 async function send(){
@@ -301,11 +295,6 @@ async function send(){
     autoResize();
     renderMessages();
 
-    const typing = document.createElement("div");
-    typing.className = "msg bot";
-    typing.innerHTML = `<div class="typing"><span>.</span><span>.</span><span>.</span></div>`;
-    messagesDiv.appendChild(typing);
-
     try{
         const res = await fetch("/api/chat",{
             method:"POST",
@@ -315,8 +304,6 @@ async function send(){
 
         const data = await res.json();
 
-        typing.remove();
-
         chats[current].messages.push({
             role:"assistant",
             content:data.reply || "Error"
@@ -325,8 +312,7 @@ async function send(){
         save();
         renderMessages();
 
-    }catch(e){
-        typing.remove();
+    }catch{
         chats[current].messages.push({role:"assistant", content:"Error"});
         save();
         renderMessages();
