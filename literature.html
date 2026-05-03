@@ -33,123 +33,151 @@ body {
     flex-direction: column;
     height: 100vh;
     overflow: hidden;
+    transition: margin-left 0.2s ease;
+}
+
+#sidebar.collapsed ~ #main {
+    margin-left: 60px;
+}
+
+.topbar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:10px;
+    border-bottom:1px solid #222;
 }
 
 .tabs {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    padding: 8px;
-    border-bottom: 1px solid #222;
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding:8px 10px;
+    border-bottom:1px solid #222;
 }
 
 .tab {
-    background: #1c1c1c;
-    padding: 8px 12px;
-    border-radius: 10px;
-    cursor: pointer;
-    white-space: nowrap;
+    background:#1c1c1c;
+    padding:8px 12px;
+    border-radius:10px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    white-space:nowrap;
 }
 
 .tab.active {
-    background: #967BB6;
+    background:#967BB6;
 }
 
 .messages {
-    flex: 1;
-    overflow: auto;
-    padding: 15px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+    flex:1;
+    overflow:auto;
+    padding:15px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
 }
 
 .msg {
-    max-width: 70%;
-    padding: 10px;
-    border-radius: 10px;
-    line-height: 1.5;
-
-    word-break: break-word;
-    overflow-wrap: anywhere;
-    white-space: pre-wrap;
+    max-width:70%;
+    padding:10px;
+    border-radius:10px;
+    line-height:1.5;
+    word-wrap:break-word;
 }
 
 .user {
-    align-self: flex-end;
-    background: #967BB6;
+    align-self:flex-end;
+    background:#967BB6;
 }
 
 .bot {
-    align-self: flex-start;
-    background: #1c1c1c;
-}
-
-.msg * {
-    max-width: 100%;
-}
-
-.msg ul,
-.msg ol {
-    padding-left: 18px;
-    margin: 6px 0;
+    align-self:flex-start;
+    background:#1c1c1c;
 }
 
 pre {
-    background: #000;
-    padding: 10px;
-    border-radius: 10px;
-    overflow-x: auto;
-    max-width: 100%;
+    background:#000;
+    padding:12px;
+    border-radius:10px;
+    overflow:auto;
+    position:relative;
+}
+
+.copy-btn {
+    position:absolute;
+    top:6px;
+    right:6px;
+    background:#222;
+    border:none;
+    color:#fff;
+    padding:4px 8px;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:12px;
 }
 
 code {
-    background: #000;
-    padding: 2px 5px;
-    border-radius: 6px;
+    background:#000;
+    padding:2px 6px;
+    border-radius:6px;
+}
+
+a {
+    color:#967BB6;
+    text-decoration:none;
+}
+a:hover { text-decoration:underline; }
+
+/* typing */
+.typing {
+    display:flex;
+    gap:4px;
+}
+.typing span {
+    width:6px;
+    height:6px;
+    background:#aaa;
+    border-radius:50%;
+    animation:bounce 1.2s infinite;
+}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+
+@keyframes bounce {
+    0%,100%{transform:translateY(0);opacity:.4}
+    50%{transform:translateY(-6px);opacity:1}
 }
 
 .input {
-    display: flex;
-    gap: 10px;
-    padding: 10px;
-    border-top: 1px solid #222;
+    display:flex;
+    gap:10px;
+    padding:10px;
+    border-top:1px solid #222;
 }
 
-textarea {
-    flex: 1;
-    padding: 10px;
-    border-radius: 10px;
-    border: none;
-    background: #1c1c1c;
-    color: white;
-    resize: none;
-    max-height: 160px;
+.input textarea {
+    flex:1;
+    padding:10px;
+    border-radius:10px;
+    border:none;
+    background:#1c1c1c;
+    color:white;
+    resize:none;
+    min-height:40px;
+    max-height:200px;
+    overflow:auto;
 }
+
 button {
-    padding: 10px;
-    border: none;
-    border-radius: 10px;
-    background: #967BB6;
-    color: white;
-    cursor: pointer;
-}
-
-.typing {
-    display: inline-block;
-    font-weight: bold;
-}
-
-.dot {
-    animation: blink 1.2s infinite;
-}
-
-.dot:nth-child(2){animation-delay:0.2s}
-.dot:nth-child(3){animation-delay:0.4s}
-
-@keyframes blink {
-    0%,100%{opacity:0.2}
-    50%{opacity:1}
+    padding:10px;
+    border:none;
+    border-radius:10px;
+    background:#967BB6;
+    color:white;
+    cursor:pointer;
 }
 </style>
 </head>
@@ -162,6 +190,14 @@ button {
 
 <div class="tabs" id="tabs"></div>
 
+<div class="topbar">
+    <div>OrbitUBG AI</div>
+    <div>
+        <button onclick="newChat()"><i class="fa fa-plus"></i></button>
+        <button onclick="deleteChat()"><i class="fa fa-trash"></i></button>
+    </div>
+</div>
+
 <div class="messages" id="messages"></div>
 
 <div class="input">
@@ -170,6 +206,8 @@ button {
 </div>
 
 </div>
+
+<script src="frame.js"></script>
 
 <script>
 let chats = JSON.parse(localStorage.getItem("orbit_ai") || "[]");
@@ -200,54 +238,9 @@ function deleteChat(){
     renderAll();
 }
 
-function escapeHTML(str){
-    return str.replace(/[&<>"']/g, m => ({
-        "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"
-    }[m]));
-}
-
-function md(text){
-    text = escapeHTML(text);
-
-    text = text.replace(/\[([^\]]+)\]\((https?:\/\/[^\s]+)\)/g,
-        `<a href="$2" target="_blank" style="color:#a78bfa">$1</a>`);
-
-    text = text.replace(/```([\s\S]*?)```/g,
-        `<pre><code>$1</code></pre>`);
-
-    text = text.replace(/`([^`]+)`/g,
-        `<code>$1</code>`);
-
-    text = text.replace(/^[-*] (.*)$/gm,
-        `<li>$1</li>`);
-
-    text = text.replace(/(<li>.*<\/li>)/gs,
-        `<ul>$1</ul>`);
-
-    text = text.replace(/\n/g,"<br>");
-
-    return text;
-}
-
-async function typeText(el, text){
-    el.innerHTML = "";
-    let i = 0;
-
-    const typing = document.createElement("span");
-    typing.className = "typing";
-    typing.innerHTML = `<span class="dot">.</span><span class="dot">.</span><span class="dot">.</span>`;
-    el.appendChild(typing);
-
-    await new Promise(r=>setTimeout(r,300));
-
-    el.innerHTML = "";
-
-    while(i < text.length){
-        el.innerHTML += md(text[i]);
-        i++;
-        messagesDiv.scrollTop = messagesDiv.scrollHeight;
-        await new Promise(r=>setTimeout(r,5));
-    }
+function selectChat(i){
+    current = i;
+    renderAll();
 }
 
 function renderTabs(){
@@ -256,8 +249,60 @@ function renderTabs(){
         const tab = document.createElement("div");
         tab.className = "tab" + (i===current?" active":"");
         tab.textContent = c.name;
-        tab.onclick = ()=>{current=i;renderAll();};
+        tab.onclick = ()=>selectChat(i);
         tabsDiv.appendChild(tab);
+    });
+}
+
+function escapeHTML(str){
+    return str.replace(/[&<>"']/g, m => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"
+    }[m]));
+}
+
+/* FULL MARKDOWN */
+function md(text){
+    text = escapeHTML(text);
+
+    text = text.replace(/```([\s\S]*?)```/g,
+        `<pre><button class="copy-btn">Copy</button><code>$1</code></pre>`
+    );
+
+    text = text.replace(/^###### (.*)$/gm,"<h6>$1</h6>");
+    text = text.replace(/^##### (.*)$/gm,"<h5>$1</h5>");
+    text = text.replace(/^#### (.*)$/gm,"<h4>$1</h4>");
+    text = text.replace(/^### (.*)$/gm,"<h3>$1</h3>");
+    text = text.replace(/^## (.*)$/gm,"<h2>$1</h2>");
+    text = text.replace(/^# (.*)$/gm,"<h1>$1</h1>");
+
+    text = text.replace(/\*\*(.*?)\*\*/g,"<b>$1</b>");
+    text = text.replace(/\*(.*?)\*/g,"<i>$1</i>");
+    text = text.replace(/`([^`]+)`/g,"<code>$1</code>");
+
+    /* LINKS */
+    text = text.replace(
+        /\[([^\]]+)\]\((https?:\/\/[^\s]+)\)/g,
+        `<a href="$2" target="_blank">$1</a>`
+    );
+
+    /* raw urls */
+    text = text.replace(
+        /(https?:\/\/[^\s<]+)/g,
+        `<a href="$1" target="_blank">$1</a>`
+    );
+
+    text = text.replace(/\n/g,"<br>");
+    return text;
+}
+
+function attachCopy(){
+    document.querySelectorAll(".copy-btn").forEach(btn=>{
+        btn.onclick = ()=>{
+            const code = btn.nextElementSibling.innerText;
+            navigator.clipboard.writeText(code);
+            btn.textContent="Copied!";
+            setTimeout(()=>btn.textContent="Copy",1000);
+        };
     });
 }
 
@@ -271,20 +316,36 @@ function renderMessages(){
         messagesDiv.appendChild(div);
     });
 
+    attachCopy();
     messagesDiv.scrollTop = messagesDiv.scrollHeight;
 }
 
+function renderAll(){
+    renderTabs();
+    renderMessages();
+}
+
+/* STREAMING SEND */
 async function send(){
     const text = input.value.trim();
     if(!text) return;
 
-    chats[current].messages.push({role:"user",content:text});
-    input.value = "";
+    chats[current].messages.push({role:"user", content:text});
+    input.value="";
     renderMessages();
 
     const bot = document.createElement("div");
-    bot.className = "msg bot";
+    bot.className="msg bot";
+
+    const typing = document.createElement("div");
+    typing.className="typing";
+    typing.innerHTML="<span></span><span></span><span></span>";
+    bot.appendChild(typing);
+
     messagesDiv.appendChild(bot);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+    let full="";
 
     try{
         const res = await fetch("/api/chat",{
@@ -293,41 +354,48 @@ async function send(){
             body:JSON.stringify({messages:chats[current].messages})
         });
 
-        const data = await res.json();
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
 
-        await typeText(bot, data.reply || "Error");
+        while(true){
+            const {value,done} = await reader.read();
+            if(done) break;
 
-        chats[current].messages.push({
-            role:"assistant",
-            content:data.reply || "Error"
-        });
+            const chunk = decoder.decode(value);
+            full += chunk;
 
+            bot.innerHTML = md(full);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        chats[current].messages.push({role:"assistant", content:full});
         save();
         renderMessages();
 
     }catch{
-        bot.textContent="Error";
+        bot.innerHTML="Error";
     }
 }
 
-function renderAll(){
-    renderTabs();
-    renderMessages();
-}
-
 if(chats.length===0){
-    chats=[{name:"New Chat",messages:[]}];
+    chats=[{name:"New Chat", messages:[]}];
 }
 
 renderAll();
 
+input.addEventListener("input",()=>{
+    input.style.height="auto";
+    input.style.height=input.scrollHeight+"px";
+});
+
 input.addEventListener("keydown",e=>{
-    if(e.key==="Enter" && !e.shiftKey){
+    if(e.key==="Enter"&&!e.shiftKey){
         e.preventDefault();
         send();
     }
 });
 </script>
 
+<script src="script.js"></script>
 </body>
 </html>
