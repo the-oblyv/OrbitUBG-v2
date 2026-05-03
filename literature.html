@@ -125,6 +125,30 @@ code {
     border-radius:6px;
 }
 
+/* typing animation */
+.typing {
+    display:flex;
+    gap:4px;
+    align-items:center;
+}
+
+.typing span {
+    width:6px;
+    height:6px;
+    background:#aaa;
+    border-radius:50%;
+    display:inline-block;
+    animation: bounce 1.2s infinite;
+}
+
+.typing span:nth-child(2){animation-delay:0.2s}
+.typing span:nth-child(3){animation-delay:0.4s}
+
+@keyframes bounce {
+    0%,100% { transform:translateY(0); opacity:0.4; }
+    50% { transform:translateY(-6px); opacity:1; }
+}
+
 .input {
     display:flex;
     gap:10px;
@@ -295,6 +319,12 @@ async function send(){
     autoResize();
     renderMessages();
 
+    const typing = document.createElement("div");
+    typing.className = "msg bot";
+    typing.innerHTML = `<div class="typing"><span></span><span></span><span></span></div>`;
+    messagesDiv.appendChild(typing);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
     try{
         const res = await fetch("/api/chat",{
             method:"POST",
@@ -303,6 +333,8 @@ async function send(){
         });
 
         const data = await res.json();
+
+        typing.remove();
 
         chats[current].messages.push({
             role:"assistant",
@@ -313,6 +345,7 @@ async function send(){
         renderMessages();
 
     }catch{
+        typing.remove();
         chats[current].messages.push({role:"assistant", content:"Error"});
         save();
         renderMessages();
