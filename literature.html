@@ -19,12 +19,7 @@ body {
     flex-direction: column;
 }
 
-#sidebar {
-    position: fixed;
-    left: 0;
-    top: 0;
-    height: 100vh;
-}
+#sidebar { position: fixed; left: 0; top: 0; height: 100vh; }
 
 #main {
     margin-left: 180px;
@@ -35,10 +30,7 @@ body {
     overflow: hidden;
     transition: margin-left 0.2s ease;
 }
-
-#sidebar.collapsed ~ #main {
-    margin-left: 60px;
-}
+#sidebar.collapsed ~ #main { margin-left: 60px; }
 
 .topbar {
     display:flex;
@@ -61,15 +53,9 @@ body {
     padding:8px 12px;
     border-radius:10px;
     cursor:pointer;
-    display:flex;
-    align-items:center;
-    gap:8px;
     white-space:nowrap;
 }
-
-.tab.active {
-    background:#967BB6;
-}
+.tab.active { background:#967BB6; }
 
 .messages {
     flex:1;
@@ -88,15 +74,8 @@ body {
     word-wrap:break-word;
 }
 
-.user {
-    align-self:flex-end;
-    background:#967BB6;
-}
-
-.bot {
-    align-self:flex-start;
-    background:#1c1c1c;
-}
+.user { align-self:flex-end; background:#967BB6; }
+.bot { align-self:flex-start; background:#1c1c1c; }
 
 pre {
     background:#000;
@@ -125,28 +104,36 @@ code {
     border-radius:6px;
 }
 
-/* typing animation */
+a {
+    color:#967BB6;
+    text-decoration:none;
+}
+a:hover { text-decoration:underline; }
+
+blockquote {
+    border-left:3px solid #967BB6;
+    padding-left:10px;
+    color:#ccc;
+    margin:6px 0;
+}
+
 .typing {
     display:flex;
     gap:4px;
-    align-items:center;
 }
-
 .typing span {
     width:6px;
     height:6px;
     background:#aaa;
     border-radius:50%;
-    display:inline-block;
-    animation: bounce 1.2s infinite;
+    animation:bounce 1.2s infinite;
 }
-
-.typing span:nth-child(2){animation-delay:0.2s}
-.typing span:nth-child(3){animation-delay:0.4s}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
 
 @keyframes bounce {
-    0%,100% { transform:translateY(0); opacity:0.4; }
-    50% { transform:translateY(-6px); opacity:1; }
+    0%,100%{transform:translateY(0);opacity:.4}
+    50%{transform:translateY(-6px);opacity:1}
 }
 
 .input {
@@ -156,7 +143,7 @@ code {
     border-top:1px solid #222;
 }
 
-.input textarea {
+textarea {
     flex:1;
     padding:10px;
     border-radius:10px;
@@ -164,9 +151,6 @@ code {
     background:#1c1c1c;
     color:white;
     resize:none;
-    min-height:40px;
-    max-height:200px;
-    overflow:auto;
 }
 
 button {
@@ -265,9 +249,13 @@ function md(text){
         return `<pre><button class="copy-btn">Copy</button><code>${code}</code></pre>`;
     });
 
-    text = text.replace(/^###### (.*)$/gm,"<h6>$1</h6>");
-    text = text.replace(/^##### (.*)$/gm,"<h5>$1</h5>");
-    text = text.replace(/^#### (.*)$/gm,"<h4>$1</h4>");
+    text = text.replace(/\[([^\]]+)\]\((https?:\/\/[^\s]+)\)/g,
+        `<a href="$2" target="_blank">$1</a>`);
+
+    text = text.replace(/^> (.*)$/gm,"<blockquote>$1</blockquote>");
+    text = text.replace(/^- (.*)$/gm,"<li>$1</li>");
+    text = text.replace(/^\d+\. (.*)$/gm,"<li>$1</li>");
+
     text = text.replace(/^### (.*)$/gm,"<h3>$1</h3>");
     text = text.replace(/^## (.*)$/gm,"<h2>$1</h2>");
     text = text.replace(/^# (.*)$/gm,"<h1>$1</h1>");
@@ -283,9 +271,8 @@ function md(text){
 function attachCopy(){
     document.querySelectorAll(".copy-btn").forEach(btn=>{
         btn.onclick = ()=>{
-            const code = btn.nextElementSibling.innerText;
-            navigator.clipboard.writeText(code);
-            btn.textContent = "Copied!";
+            navigator.clipboard.writeText(btn.nextElementSibling.innerText);
+            btn.textContent="Copied!";
             setTimeout(()=>btn.textContent="Copy",1000);
         };
     });
@@ -293,14 +280,12 @@ function attachCopy(){
 
 function renderMessages(){
     messagesDiv.innerHTML = "";
-
     chats[current].messages.forEach(m=>{
         const div = document.createElement("div");
         div.className = "msg " + (m.role==="user"?"user":"bot");
         div.innerHTML = md(m.content);
         messagesDiv.appendChild(div);
     });
-
     attachCopy();
     messagesDiv.scrollTop = messagesDiv.scrollHeight;
 }
@@ -316,14 +301,12 @@ async function send(){
 
     chats[current].messages.push({role:"user", content:text});
     input.value = "";
-    autoResize();
     renderMessages();
 
-    const typing = document.createElement("div");
-    typing.className = "msg bot";
-    typing.innerHTML = `<div class="typing"><span></span><span></span><span></span></div>`;
-    messagesDiv.appendChild(typing);
-    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    const msgDiv = document.createElement("div");
+    msgDiv.className = "msg bot";
+    msgDiv.innerHTML = `<div class="typing"><span></span><span></span><span></span></div>`;
+    messagesDiv.appendChild(msgDiv);
 
     try{
         const res = await fetch("/api/chat",{
@@ -334,30 +317,36 @@ async function send(){
 
         const data = await res.json();
 
-        typing.remove();
+        let text = data.reply || "Error";
+        let i = 0;
 
-        chats[current].messages.push({
-            role:"assistant",
-            content:data.reply || "Error"
-        });
+        msgDiv.innerHTML = "";
+        let display = "";
 
-        save();
-        renderMessages();
+        const interval = setInterval(()=>{
+            display += text[i];
+            msgDiv.innerHTML = md(display);
+            i++;
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+            if(i >= text.length){
+                clearInterval(interval);
+                chats[current].messages.push({role:"assistant", content:text});
+                save();
+                attachCopy();
+            }
+        }, 10);
 
     }catch{
-        typing.remove();
-        chats[current].messages.push({role:"assistant", content:"Error"});
-        save();
-        renderMessages();
+        msgDiv.innerHTML = "Error";
     }
 }
 
-function autoResize(){
-    input.style.height = "auto";
-    input.style.height = input.scrollHeight + "px";
+if(chats.length===0){
+    chats=[{name:"New Chat", messages:[]}];
 }
 
-input.addEventListener("input", autoResize);
+renderAll();
 
 input.addEventListener("keydown",e=>{
     if(e.key==="Enter" && !e.shiftKey){
@@ -365,12 +354,6 @@ input.addEventListener("keydown",e=>{
         send();
     }
 });
-
-if(chats.length===0){
-    chats=[{name:"New Chat", messages:[]}];
-}
-
-renderAll();
 </script>
 
 <script src="script.js"></script>
