@@ -16,6 +16,14 @@ body {
     margin: 0;
     height: 100vh;
     display: flex;
+    flex-direction: column;
+}
+
+#sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100vh;
 }
 
 #main {
@@ -24,6 +32,43 @@ body {
     display: flex;
     flex-direction: column;
     height: 100vh;
+    overflow: hidden;
+    transition: margin-left 0.2s ease;
+}
+
+#sidebar.collapsed ~ #main {
+    margin-left: 60px;
+}
+
+.topbar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:10px;
+    border-bottom:1px solid #222;
+}
+
+.tabs {
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding:8px 10px;
+    border-bottom:1px solid #222;
+}
+
+.tab {
+    background:#1c1c1c;
+    padding:8px 12px;
+    border-radius:10px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    white-space:nowrap;
+}
+
+.tab.active {
+    background:#967BB6;
 }
 
 .messages {
@@ -32,22 +77,25 @@ body {
     padding:15px;
     display:flex;
     flex-direction:column;
-    gap:12px;
+    gap:10px;
 }
 
 .msg {
     max-width:70%;
-    padding:12px;
-    border-radius:12px;
+    padding:10px;
+    border-radius:10px;
+    line-height:1.5;
+    word-wrap:break-word;
 }
 
-.user { background:#967BB6; align-self:flex-end; }
-.bot { background:#1c1c1c; align-self:flex-start; }
+.user {
+    align-self:flex-end;
+    background:#967BB6;
+}
 
-.msg img {
-    max-width:100%;
-    border-radius:10px;
-    margin-top:8px;
+.bot {
+    align-self:flex-start;
+    background:#1c1c1c;
 }
 
 pre {
@@ -77,10 +125,6 @@ code {
     border-radius:6px;
 }
 
-ul {
-    padding-left:20px;
-}
-
 .input {
     display:flex;
     gap:10px;
@@ -88,23 +132,24 @@ ul {
     border-top:1px solid #222;
 }
 
-textarea {
+.input textarea {
     flex:1;
-    background:#1c1c1c;
-    border:none;
-    color:white;
-    border-radius:10px;
     padding:10px;
+    border-radius:10px;
+    border:none;
+    background:#1c1c1c;
+    color:white;
     resize:none;
     min-height:40px;
     max-height:200px;
+    overflow:auto;
 }
 
 button {
-    background:#967BB6;
-    border:none;
     padding:10px;
+    border:none;
     border-radius:10px;
+    background:#967BB6;
     color:white;
     cursor:pointer;
 }
@@ -113,28 +158,75 @@ button {
 
 <body>
 
+<div id="sidebar"></div>
+
 <div id="main">
+
+<div class="tabs" id="tabs"></div>
+
+<div class="topbar">
+    <div>OrbitUBG AI</div>
+    <div>
+        <button onclick="newChat()"><i class="fa fa-plus"></i></button>
+        <button onclick="deleteChat()"><i class="fa fa-trash"></i></button>
+    </div>
+</div>
 
 <div class="messages" id="messages"></div>
 
 <div class="input">
-    <input type="file" id="file" accept="image/*" hidden>
-    <button onclick="file.click()"><i class="fa fa-image"></i></button>
-    <textarea id="input"></textarea>
+    <textarea id="input" placeholder="Ask something..."></textarea>
     <button onclick="send()"><i class="fa fa-paper-plane"></i></button>
 </div>
 
 </div>
+
 <script src="frame.js"></script>
+
 <script>
-let chats = [{messages:[]}];
+let chats = JSON.parse(localStorage.getItem("orbit_ai") || "[]");
 let current = 0;
 
 const messagesDiv = document.getElementById("messages");
+const tabsDiv = document.getElementById("tabs");
 const input = document.getElementById("input");
-const file = document.getElementById("file");
 
-let pendingImage = null;
+function save(){
+    localStorage.setItem("orbit_ai", JSON.stringify(chats));
+}
+
+function newChat(){
+    chats.unshift({name:"New Chat", messages:[]});
+    current = 0;
+    save();
+    renderAll();
+}
+
+function deleteChat(){
+    chats.splice(current,1);
+    if(chats.length === 0){
+        chats = [{name:"New Chat", messages:[]}];
+    }
+    current = 0;
+    save();
+    renderAll();
+}
+
+function selectChat(i){
+    current = i;
+    renderAll();
+}
+
+function renderTabs(){
+    tabsDiv.innerHTML = "";
+    chats.forEach((c,i)=>{
+        const tab = document.createElement("div");
+        tab.className = "tab" + (i===current?" active":"");
+        tab.textContent = c.name;
+        tab.onclick = ()=>selectChat(i);
+        tabsDiv.appendChild(tab);
+    });
+}
 
 function escapeHTML(str){
     return str.replace(/[&<>"']/g, m => ({
@@ -145,102 +237,63 @@ function escapeHTML(str){
 function md(text){
     text = escapeHTML(text);
 
-    text = text.replace(/```([\s\S]*?)```/g,(m,code)=>
-        `<pre><button class="copy-btn">Copy</button><code>${code}</code></pre>`
-    );
+    text = text.replace(/```([\s\S]*?)```/g,(m,code)=>{
+        return `<pre><button class="copy-btn">Copy</button><code>${code}</code></pre>`;
+    });
 
-    text = text.replace(/`([^`]+)`/g,"<code>$1</code>");
-
+    text = text.replace(/^###### (.*)$/gm,"<h6>$1</h6>");
+    text = text.replace(/^##### (.*)$/gm,"<h5>$1</h5>");
+    text = text.replace(/^#### (.*)$/gm,"<h4>$1</h4>");
     text = text.replace(/^### (.*)$/gm,"<h3>$1</h3>");
     text = text.replace(/^## (.*)$/gm,"<h2>$1</h2>");
     text = text.replace(/^# (.*)$/gm,"<h1>$1</h1>");
 
     text = text.replace(/\*\*(.*?)\*\*/g,"<b>$1</b>");
     text = text.replace(/\*(.*?)\*/g,"<i>$1</i>");
-
-    text = text.replace(/^\- (.*)$/gm,"<li>$1</li>");
-    text = text.replace(/(<li>.*<\/li>)/g,"<ul>$1</ul>");
+    text = text.replace(/`([^`]+)`/g,"<code>$1</code>");
 
     text = text.replace(/\n/g,"<br>");
-
     return text;
 }
 
 function attachCopy(){
     document.querySelectorAll(".copy-btn").forEach(btn=>{
         btn.onclick = ()=>{
-            navigator.clipboard.writeText(btn.nextElementSibling.innerText);
-            btn.textContent = "Copied";
+            const code = btn.nextElementSibling.innerText;
+            navigator.clipboard.writeText(code);
+            btn.textContent = "Copied!";
             setTimeout(()=>btn.textContent="Copy",1000);
         };
     });
 }
 
-function render(){
-    messagesDiv.innerHTML="";
+function renderMessages(){
+    messagesDiv.innerHTML = "";
 
     chats[current].messages.forEach(m=>{
         const div = document.createElement("div");
-        div.className="msg "+(m.role==="user"?"user":"bot");
-
-        if(m.image){
-            const img=document.createElement("img");
-            img.src=m.image;
-            div.appendChild(img);
-        }
-
-        if(m.content){
-            const c=document.createElement("div");
-            c.innerHTML=md(m.content);
-            div.appendChild(c);
-        }
-
+        div.className = "msg " + (m.role==="user"?"user":"bot");
+        div.innerHTML = md(m.content);
         messagesDiv.appendChild(div);
     });
 
     attachCopy();
-    messagesDiv.scrollTop=messagesDiv.scrollHeight;
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
 }
 
-file.onchange = ()=>{
-    const f = file.files[0];
-    if(!f) return;
-
-    if(f.size > 5 * 1024 * 1024){
-        alert("Image too large (max 5MB)");
-        return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = e => {
-        pendingImage = e.target.result;
-        previewImage();
-    };
-    reader.readAsDataURL(f);
-};
-
-function previewImage(){
-    const preview = document.createElement("div");
-    preview.className = "msg user";
-    preview.innerHTML = `<img src="${pendingImage}" style="opacity:0.7">`;
-    messagesDiv.appendChild(preview);
-    messagesDiv.scrollTop=messagesDiv.scrollHeight;
+function renderAll(){
+    renderTabs();
+    renderMessages();
 }
 
 async function send(){
-    const text=input.value.trim();
-    if(!text && !pendingImage) return;
+    const text = input.value.trim();
+    if(!text) return;
 
-    chats[current].messages.push({
-        role:"user",
-        content:text,
-        image:pendingImage
-    });
-
-    input.value="";
-    pendingImage=null;
-    file.value="";
-    render();
+    chats[current].messages.push({role:"user", content:text});
+    input.value = "";
+    autoResize();
+    renderMessages();
 
     try{
         const res = await fetch("/api/chat",{
@@ -253,23 +306,25 @@ async function send(){
 
         chats[current].messages.push({
             role:"assistant",
-            content:data.reply
+            content:data.reply || "Error"
         });
+
+        save();
+        renderMessages();
 
     }catch{
-        chats[current].messages.push({
-            role:"assistant",
-            content:"Error contacting AI"
-        });
+        chats[current].messages.push({role:"assistant", content:"Error"});
+        save();
+        renderMessages();
     }
-
-    render();
 }
 
-input.addEventListener("input",()=>{
-    input.style.height="auto";
-    input.style.height=input.scrollHeight+"px";
-});
+function autoResize(){
+    input.style.height = "auto";
+    input.style.height = input.scrollHeight + "px";
+}
+
+input.addEventListener("input", autoResize);
 
 input.addEventListener("keydown",e=>{
     if(e.key==="Enter" && !e.shiftKey){
@@ -278,8 +333,13 @@ input.addEventListener("keydown",e=>{
     }
 });
 
-render();
+if(chats.length===0){
+    chats=[{name:"New Chat", messages:[]}];
+}
+
+renderAll();
 </script>
-    <script src="script.js"></script>
+
+<script src="script.js"></script>
 </body>
 </html>
