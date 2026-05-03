@@ -39,11 +39,10 @@ body {
     max-width:70%;
     padding:12px;
     border-radius:12px;
-    line-height:1.5;
 }
 
-.user { align-self:flex-end; background:#967BB6; }
-.bot { align-self:flex-start; background:#1c1c1c; }
+.user { background:#967BB6; align-self:flex-end; }
+.bot { background:#1c1c1c; align-self:flex-start; }
 
 .msg img {
     max-width:100%;
@@ -72,6 +71,16 @@ pre {
     font-size:12px;
 }
 
+code {
+    background:#000;
+    padding:2px 6px;
+    border-radius:6px;
+}
+
+ul {
+    padding-left:20px;
+}
+
 .input {
     display:flex;
     gap:10px;
@@ -81,35 +90,23 @@ pre {
 
 textarea {
     flex:1;
-    padding:10px;
-    border-radius:10px;
-    border:none;
     background:#1c1c1c;
+    border:none;
     color:white;
+    border-radius:10px;
+    padding:10px;
     resize:none;
     min-height:40px;
     max-height:200px;
 }
 
 button {
-    padding:10px;
-    border:none;
-    border-radius:10px;
     background:#967BB6;
+    border:none;
+    padding:10px;
+    border-radius:10px;
     color:white;
     cursor:pointer;
-}
-
-.preview {
-    position:absolute;
-    bottom:70px;
-    left:200px;
-}
-
-.preview img {
-    max-width:120px;
-    border-radius:10px;
-    border:2px solid #333;
 }
 </style>
 </head>
@@ -120,34 +117,27 @@ button {
 
 <div class="messages" id="messages"></div>
 
-<div class="preview" id="preview"></div>
-
 <div class="input">
-    <input type="file" id="fileInput" accept="image/*" hidden>
-    <button onclick="fileInput.click()"><i class="fa fa-image"></i></button>
-    <textarea id="input" placeholder="Ask something..."></textarea>
+    <input type="file" id="file" accept="image/*" hidden>
+    <button onclick="file.click()"><i class="fa fa-image"></i></button>
+    <textarea id="input"></textarea>
     <button onclick="send()"><i class="fa fa-paper-plane"></i></button>
 </div>
 
 </div>
 
 <script>
-let chats = JSON.parse(localStorage.getItem("orbit_ai") || "[{messages:[]}]");
+let chats = [{messages:[]}];
 let current = 0;
 
 const messagesDiv = document.getElementById("messages");
 const input = document.getElementById("input");
-const fileInput = document.getElementById("fileInput");
-const preview = document.getElementById("preview");
+const file = document.getElementById("file");
 
 let pendingImage = null;
 
-function save(){
-    localStorage.setItem("orbit_ai", JSON.stringify(chats));
-}
-
 function escapeHTML(str){
-    return str.replace(/[&<>"']/g,m=>({
+    return str.replace(/[&<>"']/g, m => ({
         "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"
     }[m]));
 }
@@ -159,23 +149,28 @@ function md(text){
         `<pre><button class="copy-btn">Copy</button><code>${code}</code></pre>`
     );
 
+    text = text.replace(/`([^`]+)`/g,"<code>$1</code>");
+
     text = text.replace(/^### (.*)$/gm,"<h3>$1</h3>");
     text = text.replace(/^## (.*)$/gm,"<h2>$1</h2>");
     text = text.replace(/^# (.*)$/gm,"<h1>$1</h1>");
 
     text = text.replace(/\*\*(.*?)\*\*/g,"<b>$1</b>");
     text = text.replace(/\*(.*?)\*/g,"<i>$1</i>");
-    text = text.replace(/`([^`]+)`/g,"<code>$1</code>");
+
+    text = text.replace(/^\- (.*)$/gm,"<li>$1</li>");
+    text = text.replace(/(<li>.*<\/li>)/g,"<ul>$1</ul>");
 
     text = text.replace(/\n/g,"<br>");
+
     return text;
 }
 
 function attachCopy(){
     document.querySelectorAll(".copy-btn").forEach(btn=>{
-        btn.onclick=()=>{
+        btn.onclick = ()=>{
             navigator.clipboard.writeText(btn.nextElementSibling.innerText);
-            btn.textContent="Copied";
+            btn.textContent = "Copied";
             setTimeout(()=>btn.textContent="Copy",1000);
         };
     });
@@ -185,7 +180,7 @@ function render(){
     messagesDiv.innerHTML="";
 
     chats[current].messages.forEach(m=>{
-        const div=document.createElement("div");
+        const div = document.createElement("div");
         div.className="msg "+(m.role==="user"?"user":"bot");
 
         if(m.image){
@@ -207,78 +202,46 @@ function render(){
     messagesDiv.scrollTop=messagesDiv.scrollHeight;
 }
 
-fileInput.onchange=()=>{
-    const file=fileInput.files[0];
-    if(!file) return;
-
-    const reader=new FileReader();
-    reader.onload=e=>{
-        pendingImage=e.target.result;
-        preview.innerHTML=`<img src="${pendingImage}">`;
-    };
-    reader.readAsDataURL(file);
+file.onchange = ()=>{
+    const reader = new FileReader();
+    reader.onload = e => pendingImage = e.target.result;
+    reader.readAsDataURL(file.files[0]);
 };
 
 async function send(){
     const text=input.value.trim();
     if(!text && !pendingImage) return;
 
-    let content = text;
-
-    if(pendingImage){
-        content += "\n[User uploaded an image]";
-    }
-
     chats[current].messages.push({
         role:"user",
-        content,
+        content:text + (pendingImage ? `\n\n[image attached]` : ""),
         image:pendingImage
     });
 
     input.value="";
-    preview.innerHTML="";
     pendingImage=null;
-    fileInput.value="";
-    autoResize();
     render();
 
-    try{
-        const res=await fetch("/api/chat",{
-            method:"POST",
-            headers:{"Content-Type":"application/json"},
-            body:JSON.stringify({
-                messages: chats[current].messages.map(m=>({
-                    role:m.role,
-                    content:m.content
-                }))
-            })
-        });
+    const res = await fetch("/api/chat",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({messages:chats[current].messages})
+    });
 
-        const data=await res.json();
+    const data = await res.json();
 
-        chats[current].messages.push({
-            role:"assistant",
-            content:data.reply
-        });
+    chats[current].messages.push({
+        role:"assistant",
+        content:data.reply
+    });
 
-        save();
-        render();
-
-    }catch{
-        chats[current].messages.push({
-            role:"assistant",
-            content:"Error contacting AI"
-        });
-        render();
-    }
+    render();
 }
 
-function autoResize(){
+input.addEventListener("input",()=>{
     input.style.height="auto";
     input.style.height=input.scrollHeight+"px";
-}
-
-input.addEventListener("input",autoResize);
+});
 
 input.addEventListener("keydown",e=>{
     if(e.key==="Enter" && !e.shiftKey){
