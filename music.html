@@ -103,7 +103,7 @@ body {
 
 #moreBtn {
     margin: 30px auto;
-    display: block;
+    display: none;
     background: #222;
     border: none;
     color: white;
@@ -171,6 +171,11 @@ body {
 
 #seek {
     width: 140px;
+    accent-color: #967BB6;
+}
+
+input[type="range"] {
+    accent-color: #967BB6;
 }
 </style>
 </head>
@@ -214,7 +219,6 @@ body {
     </div>
 </div>
 
-<script src="frame.js"></script>
 <script>
 const API = "https://sc1.maid.zone/_/api/v2/search/tracks?q=";
 
@@ -222,6 +226,7 @@ let query = "music";
 let offset = 0;
 let currentTrack = null;
 let isPlaying = false;
+let hasSearched = false;
 
 const audio = document.getElementById("audio");
 
@@ -237,6 +242,11 @@ async function fetchTracks(reset = false) {
 
     render(data.collection || []);
     offset += 20;
+
+    if (!hasSearched) {
+        hasSearched = true;
+        document.getElementById("moreBtn").style.display = "block";
+    }
 }
 
 function render(tracks) {
@@ -310,25 +320,27 @@ function loadMore() {
 
 document.getElementById("searchInput").addEventListener("keydown", e => {
     if (e.key === "Enter") {
-        query = e.target.value || "music";
+        query = e.target.value.trim() || "music";
         fetchTracks(true);
     }
 });
 
 audio.addEventListener("timeupdate", () => {
-    document.getElementById("seek").value =
-        (audio.currentTime / audio.duration) * 100 || 0;
+    if (audio.duration) {
+        document.getElementById("seek").value = (audio.currentTime / audio.duration) * 100;
+    }
 });
 
 document.getElementById("seek").addEventListener("input", e => {
-    audio.currentTime = (e.target.value / 100) * audio.duration;
+    if (audio.duration) {
+        audio.currentTime = (e.target.value / 100) * audio.duration;
+    }
 });
 
 window.onload = () => {
     fetchTracks(true);
 };
 </script>
-<script src="script.js"></script>
 
 </body>
 </html>
