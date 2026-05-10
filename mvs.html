@@ -36,12 +36,6 @@ body {
     margin-bottom: 10px;
 }
 
-.subtitle {
-    font-size: 20px;
-    margin-bottom: 20px;
-    color: #ccc;
-}
-
 .search-bar {
     width: 100%;
     max-width: 420px;
@@ -60,6 +54,7 @@ body {
     border: none;
     outline: none;
     color: #fff;
+    font-size: 15px;
 }
 
 #movies {
@@ -72,13 +67,13 @@ body {
 .movie-card {
     width: 200px;
     height: 300px;
-    border-radius: 12px;
+    border-radius: 14px;
     overflow: hidden;
     position: relative;
-    cursor: pointer;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-    transition: transform 0.2s ease;
     background: #1a1a1a;
+    cursor: pointer;
+    transition: 0.2s ease;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
 }
 
 .movie-card:hover {
@@ -94,20 +89,20 @@ body {
 .movie-fallback {
     width: 100%;
     height: 100%;
-    background: #181818;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 60px;
+    background: #181818;
     color: #666;
+    font-size: 60px;
 }
 
 .movie-actions {
     position: absolute;
     inset: 0;
-    background: rgba(0,0,0,0.85);
     opacity: 0;
     pointer-events: none;
+    background: rgba(0,0,0,0.88);
     transition: opacity 0.25s ease;
 }
 
@@ -121,8 +116,8 @@ body {
     top: 0;
     left: 0;
     right: 0;
-    background: rgba(0,0,0,0.85);
-    padding: 10px;
+    padding: 12px;
+    background: rgba(0,0,0,0.8);
 }
 
 .movie-title {
@@ -135,8 +130,8 @@ body {
 
 .movie-size {
     font-size: 12px;
-    color: #ccc;
-    margin-top: 3px;
+    color: #bbb;
+    margin-top: 4px;
 }
 
 .movie-bottom {
@@ -144,13 +139,12 @@ body {
     bottom: 0;
     left: 0;
     right: 0;
-    background: rgba(0,0,0,0.85);
-    padding: 10px;
+    background: rgba(0,0,0,0.8);
+    padding: 12px;
 }
 
 .movie-buttons {
     display: flex;
-    justify-content: space-between;
     gap: 8px;
 }
 
@@ -187,14 +181,6 @@ body {
     flex-direction: column;
 }
 
-#watchVideo {
-    width: 90%;
-    max-width: 1200px;
-    max-height: 75vh;
-    border-radius: 14px;
-    background: black;
-}
-
 #watchTop {
     width: 90%;
     max-width: 1200px;
@@ -223,6 +209,14 @@ body {
 #closeWatch:hover {
     background: #333;
 }
+
+#watchVideo {
+    width: 90%;
+    max-width: 1200px;
+    max-height: 75vh;
+    border-radius: 14px;
+    background: black;
+}
 </style>
 </head>
 
@@ -232,43 +226,63 @@ body {
 
 <div id="main">
     <div class="hero">
+
         <h1>Movies</h1>
 
         <div class="search-bar">
             <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" id="searchInput" placeholder="Search movies...">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search movies..."
+            >
         </div>
 
         <div id="movies"></div>
+
     </div>
 </div>
 
 <div id="watchPanel">
+
     <div id="watchTop">
-        <div id="currentFile">Watching</div>
+
+        <div id="currentFile">
+            Watching
+        </div>
 
         <button id="closeWatch">
             <i class="fa-solid fa-xmark"></i>
         </button>
+
     </div>
 
-    <video id="watchVideo" controls autoplay></video>
+    <video
+        id="watchVideo"
+        controls
+        autoplay
+    ></video>
+
 </div>
 
 <script>
-const BACKEND = "https://api.infinitecampus.xyz/api";
+const BACKEND = "https://api.infinitecampus.xyz";
 
 let MOVIE_CACHE = [];
 let currentlyOpenActions = null;
 
 async function loadMovies() {
-    const box = document.getElementById("movies");
+
+    const box =
+        document.getElementById("movies");
 
     box.innerHTML = "Loading...";
 
     try {
+
         const res = await fetch(
-            `${BACKEND}/list_videos_x9a7b2`
+            BACKEND + "/api/list_videos_x9a7b2"
         );
 
         const data = await res.json();
@@ -283,35 +297,48 @@ async function loadMovies() {
         renderMovies(MOVIE_CACHE);
 
     } catch (err) {
+
         box.innerHTML = "Could Not Reach Server";
+
+        console.error(err);
     }
 }
 
 function renderMovies(list) {
-    const box = document.getElementById("movies");
+
+    const box =
+        document.getElementById("movies");
 
     box.innerHTML = "";
 
     list.forEach(v => {
 
-        const movieDiv = document.createElement("div");
+        const movieDiv =
+            document.createElement("div");
 
         movieDiv.className = "movie-card";
 
         movieDiv.innerHTML = `
+
             ${
                 v.cover
-                ? `<img src="${v.cover}" class="movie-cover">`
+                ? `
+                    <img
+                        src="${v.cover}"
+                        class="movie-cover"
+                    >
+                `
                 : `
-                <div class="movie-fallback">
-                    <i class="fa-solid fa-film"></i>
-                </div>
+                    <div class="movie-fallback">
+                        <i class="fa-solid fa-film"></i>
+                    </div>
                 `
             }
 
             <div class="movie-actions">
 
                 <div class="movie-top">
+
                     <div class="movie-title">
                         ${formatTitle(v.name)}
                     </div>
@@ -319,11 +346,13 @@ function renderMovies(list) {
                     <div class="movie-size">
                         ${v.humanSize}
                     </div>
+
                 </div>
 
                 <div class="movie-bottom">
 
                     <div class="movie-buttons">
+
                         <button class="watch-btn">
                             Watch
                         </button>
@@ -331,10 +360,12 @@ function renderMovies(list) {
                         <button class="download-btn">
                             Download
                         </button>
+
                     </div>
 
                     <div class="uploader">
-                        Uploaded By: ${v.uploadedBy || "Unknown"}
+                        Uploaded By:
+                        ${v.uploadedBy || "Unknown"}
                     </div>
 
                 </div>
@@ -364,7 +395,7 @@ function renderMovies(list) {
 
             e.stopPropagation();
 
-            openWatchPanel(v);
+            openWatchPanel(v.name);
         });
 
         movieDiv.querySelector(".download-btn")
@@ -373,7 +404,9 @@ function renderMovies(list) {
             e.stopPropagation();
 
             window.open(
-                `${BACKEND}/download/x9a7b2/:${encodeURIComponent(v.name)}`,
+                BACKEND +
+                "/download/x9a7b2/" +
+                encodeURIComponent(v.name),
                 "_blank"
             );
         });
@@ -383,6 +416,7 @@ function renderMovies(list) {
 }
 
 function formatTitle(name) {
+
     return name
         .replaceAll("_", " ")
         .replaceAll("-", " ");
@@ -390,30 +424,38 @@ function formatTitle(name) {
 
 function filterMovies() {
 
-    const term = document
-        .getElementById("searchInput")
+    const term =
+        document.getElementById("searchInput")
         .value
         .toLowerCase();
 
-    const filtered = MOVIE_CACHE.filter(m =>
-        m.name.toLowerCase().includes(term)
-    );
+    const filtered =
+        MOVIE_CACHE.filter(movie =>
+            movie.name
+            .toLowerCase()
+            .includes(term)
+        );
 
     renderMovies(filtered);
 }
 
-function openWatchPanel(movie) {
+function openWatchPanel(name) {
 
-    const panel = document.getElementById("watchPanel");
+    const panel =
+        document.getElementById("watchPanel");
 
-    const player = document.getElementById("watchVideo");
+    const player =
+        document.getElementById("watchVideo");
 
     document.getElementById("currentFile")
     .innerText =
-        formatTitle(movie.name);
+        "Currently Watching: " +
+        formatTitle(name);
 
     player.src =
-        `${BACKEND}/movies/x9a7b2/:${encodeURIComponent(movie.name)}`;
+        BACKEND +
+        "/movies/x9a7b2/" +
+        encodeURIComponent(name);
 
     panel.style.display = "flex";
 
@@ -422,9 +464,11 @@ function openWatchPanel(movie) {
 
 function closeWatchPanel() {
 
-    const panel = document.getElementById("watchPanel");
+    const panel =
+        document.getElementById("watchPanel");
 
-    const player = document.getElementById("watchVideo");
+    const player =
+        document.getElementById("watchVideo");
 
     player.pause();
 
@@ -482,14 +526,20 @@ document.addEventListener("keydown", e => {
         case "arrowup":
 
             video.volume =
-                Math.min(1, video.volume + 0.05);
+                Math.min(
+                    1,
+                    video.volume + 0.05
+                );
 
             break;
 
         case "arrowdown":
 
             video.volume =
-                Math.max(0, video.volume - 0.05);
+                Math.max(
+                    0,
+                    video.volume - 0.05
+                );
 
             break;
     }
