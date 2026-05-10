@@ -233,7 +233,6 @@ body {
 <div id="main">
     <div class="hero">
         <h1>Movies</h1>
-        <div class="subtitle">Watch something</div>
 
         <div class="search-bar">
             <i class="fa-solid fa-magnifying-glass"></i>
@@ -374,7 +373,7 @@ function renderMovies(list) {
             e.stopPropagation();
 
             window.open(
-                `${BACKEND}/download/x9a7b2/${encodeURIComponent(v.name)}`,
+                `${BACKEND}/download/x9a7b2/:${encodeURIComponent(v.name)}`,
                 "_blank"
             );
         });
@@ -414,7 +413,7 @@ function openWatchPanel(movie) {
         formatTitle(movie.name);
 
     player.src =
-        `${BACKEND}/movies/x9a7b2/${encodeURIComponent(movie.name)}`;
+        `${BACKEND}/movies/x9a7b2/:${encodeURIComponent(movie.name)}`;
 
     panel.style.display = "flex";
 
