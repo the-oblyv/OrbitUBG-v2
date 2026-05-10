@@ -19,6 +19,7 @@ body {
 #main {
     margin-left: 180px;
     padding: 20px;
+    transition: margin-left 0.2s ease;
 }
 
 #sidebar.collapsed ~ #main {
@@ -163,6 +164,45 @@ body {
 .movie-buttons button:hover {
     opacity: 0.9;
 }
+
+#watchPanel {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.95);
+    z-index: 9999;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+#watchVideo {
+    width: 90%;
+    max-width: 1200px;
+    border-radius: 12px;
+}
+
+#watchTop {
+    width: 90%;
+    max-width: 1200px;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+#currentFile {
+    font-size: 18px;
+}
+
+#closeBtn {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: none;
+    background: #222;
+    color: white;
+    cursor: pointer;
+}
 </style>
 </head>
 
@@ -183,28 +223,36 @@ body {
     </div>
 </div>
 
-<div id="watchPanel" style="display:none;position:fixed;inset:0;background:black;z-index:9999;align-items:center;justify-content:center;flex-direction:column;">
-    <div style="width:90%;max-width:1200px;display:flex;justify-content:space-between;margin-bottom:10px;">
+<div id="watchPanel">
+    <div id="watchTop">
         <div id="currentFile"></div>
-        <button onclick="closeWatchPanel()" style="background:#222;color:white;border:none;width:40px;height:40px;border-radius:10px;">X</button>
+        <button id="closeBtn"><i class="fa-solid fa-xmark"></i></button>
     </div>
 
-    <video id="watchVideo" controls style="width:90%;max-width:1200px;border-radius:12px;"></video>
+    <video id="watchVideo" controls></video>
 </div>
 
 <script>
-const BACKEND = "https://api.infinitecampus.xyz/api";
+const API = "https://api.infinitecampus.xyz/api";
+const MEDIA = "https://api.infinitecampus.xyz";
 
 let MOVIE_CACHE = [];
 let activeCard = null;
 
 async function loadMovies() {
-    const res = await fetch(`${BACKEND}/list_videos_x9a7b2`);
+    const box = document.getElementById("movies");
+
+    box.innerHTML = "Loading...";
+
+    const res = await fetch(`${API}/list_videos_x9a7b2`);
     const data = await res.json();
 
-    if (!data.ok) return;
+    if (!data.ok) {
+        box.innerHTML = "Failed to load movies";
+        return;
+    }
 
-    MOVIE_CACHE = data.videos;
+    MOVIE_CACHE = data.videos || [];
     renderMovies(MOVIE_CACHE);
 }
 
@@ -213,6 +261,7 @@ function renderMovies(list) {
     box.innerHTML = "";
 
     list.forEach(v => {
+
         const card = document.createElement("div");
         card.className = "movie-card";
 
@@ -241,7 +290,6 @@ function renderMovies(list) {
             if (activeCard && activeCard !== card) {
                 activeCard.classList.remove("active");
             }
-
             card.classList.toggle("active");
             activeCard = card.classList.contains("active") ? card : null;
         });
@@ -253,7 +301,7 @@ function renderMovies(list) {
 
         card.querySelector(".download").onclick = (e) => {
             e.stopPropagation();
-            window.open(`${BACKEND}/download/x9a7b2/${v.name}`);
+            window.open(`${MEDIA}/download/x9a7b2/${v.name}`);
         };
 
         box.appendChild(card);
@@ -262,36 +310,35 @@ function renderMovies(list) {
 
 function openMovie(name) {
     const video = document.getElementById("watchVideo");
+    const panel = document.getElementById("watchPanel");
 
     document.getElementById("currentFile").innerText = name;
 
-    const url = `${BACKEND}/movies/x9a7b2/${name}`;
+    const url = `${MEDIA}/movies/x9a7b2/${name}`;
 
+    video.pause();
     video.src = url;
     video.load();
 
-    document.getElementById("watchPanel").style.display = "flex";
+    panel.style.display = "flex";
 
     video.play().catch(() => {});
 }
 
-function closeWatchPanel() {
+function closeMovie() {
     const video = document.getElementById("watchVideo");
-
     video.pause();
     video.src = "";
-
     document.getElementById("watchPanel").style.display = "none";
 }
 
+document.getElementById("closeBtn").onclick = closeMovie;
+
 document.getElementById("searchInput").addEventListener("input", e => {
     const term = e.target.value.toLowerCase();
-
-    renderMovies(
-        MOVIE_CACHE.filter(m =>
-            m.name.toLowerCase().includes(term)
-        )
-    );
+    renderMovies(MOVIE_CACHE.filter(m =>
+        m.name.toLowerCase().includes(term)
+    ));
 });
 
 loadMovies();
