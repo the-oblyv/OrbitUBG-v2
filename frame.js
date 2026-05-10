@@ -49,6 +49,10 @@ document.addEventListener("DOMContentLoaded", () => {
                             <i class="fa-solid fa-music"></i>
                             <span class="label">Music</span>
                         </a>
+                        <a href="vds.html" class="sidebar-btn sub-btn">
+                            <i class="fa-brands fa-youtube"></i>
+                            <span class="label">YouTube</span>
+                        </a>
                     </div>
                 </div>
             </div>
