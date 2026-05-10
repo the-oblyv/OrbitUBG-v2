@@ -19,7 +19,6 @@ body {
 #main {
     margin-left: 180px;
     padding: 20px;
-    transition: margin-left 0.2s ease;
 }
 
 #sidebar.collapsed ~ #main {
@@ -34,6 +33,12 @@ body {
 .hero h1 {
     font-size: 48px;
     margin-bottom: 10px;
+}
+
+.subtitle {
+    font-size: 20px;
+    margin-bottom: 20px;
+    color: #ccc;
 }
 
 .search-bar {
@@ -54,7 +59,6 @@ body {
     border: none;
     outline: none;
     color: #fff;
-    font-size: 15px;
 }
 
 #movies {
@@ -67,12 +71,11 @@ body {
 .movie-card {
     width: 200px;
     height: 300px;
-    border-radius: 14px;
+    border-radius: 12px;
     overflow: hidden;
     position: relative;
-    background: #1a1a1a;
     cursor: pointer;
-    transition: 0.2s ease;
+    background: #1a1a1a;
     box-shadow: 0 4px 10px rgba(0,0,0,0.5);
 }
 
@@ -92,18 +95,18 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #181818;
+    font-size: 50px;
     color: #666;
-    font-size: 60px;
+    background: #181818;
 }
 
 .movie-actions {
     position: absolute;
     inset: 0;
+    background: rgba(0,0,0,0.85);
     opacity: 0;
     pointer-events: none;
-    background: rgba(0,0,0,0.88);
-    transition: opacity 0.25s ease;
+    transition: 0.2s;
 }
 
 .movie-card.active .movie-actions {
@@ -116,12 +119,12 @@ body {
     top: 0;
     left: 0;
     right: 0;
-    padding: 12px;
+    padding: 10px;
     background: rgba(0,0,0,0.8);
 }
 
 .movie-title {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: bold;
     white-space: nowrap;
     overflow: hidden;
@@ -131,7 +134,6 @@ body {
 .movie-size {
     font-size: 12px;
     color: #bbb;
-    margin-top: 4px;
 }
 
 .movie-bottom {
@@ -139,8 +141,8 @@ body {
     bottom: 0;
     left: 0;
     right: 0;
+    padding: 10px;
     background: rgba(0,0,0,0.8);
-    padding: 12px;
 }
 
 .movie-buttons {
@@ -150,72 +152,16 @@ body {
 
 .movie-buttons button {
     flex: 1;
-    height: 38px;
     border: none;
     border-radius: 10px;
+    height: 38px;
     background: #7c3aed;
     color: white;
     cursor: pointer;
-    font-weight: bold;
 }
 
 .movie-buttons button:hover {
     opacity: 0.9;
-}
-
-.uploader {
-    margin-top: 8px;
-    font-size: 12px;
-    color: #bbb;
-    text-align: center;
-}
-
-#watchPanel {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.96);
-    z-index: 9999;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-}
-
-#watchTop {
-    width: 90%;
-    max-width: 1200px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 15px;
-}
-
-#currentFile {
-    font-size: 20px;
-    font-weight: bold;
-}
-
-#closeWatch {
-    width: 45px;
-    height: 45px;
-    border-radius: 12px;
-    border: none;
-    background: #222;
-    color: white;
-    cursor: pointer;
-    font-size: 18px;
-}
-
-#closeWatch:hover {
-    background: #333;
-}
-
-#watchVideo {
-    width: 90%;
-    max-width: 1200px;
-    max-height: 75vh;
-    border-radius: 14px;
-    background: black;
 }
 </style>
 </head>
@@ -226,323 +172,126 @@ body {
 
 <div id="main">
     <div class="hero">
-
         <h1>Movies</h1>
 
         <div class="search-bar">
             <i class="fa-solid fa-magnifying-glass"></i>
-
-            <input
-                type="text"
-                id="searchInput"
-                placeholder="Search movies..."
-            >
+            <input id="searchInput" placeholder="Search movies...">
         </div>
 
         <div id="movies"></div>
-
     </div>
 </div>
 
-<div id="watchPanel">
-
-    <div id="watchTop">
-
-        <div id="currentFile">
-            Watching
-        </div>
-
-        <button id="closeWatch">
-            <i class="fa-solid fa-xmark"></i>
-        </button>
-
+<div id="watchPanel" style="display:none;position:fixed;inset:0;background:black;z-index:9999;align-items:center;justify-content:center;flex-direction:column;">
+    <div style="width:90%;max-width:1200px;display:flex;justify-content:space-between;margin-bottom:10px;">
+        <div id="currentFile"></div>
+        <button onclick="closeWatchPanel()" style="background:#222;color:white;border:none;width:40px;height:40px;border-radius:10px;">X</button>
     </div>
 
-    <video
-        id="watchVideo"
-        controls
-        autoplay
-    ></video>
-
+    <video id="watchVideo" controls style="width:90%;max-width:1200px;border-radius:12px;"></video>
 </div>
 
 <script>
-const BACKEND = "https://api.infinitecampus.xyz";
+const BACKEND = "https://api.infinitecampus.xyz/api";
 
 let MOVIE_CACHE = [];
-let currentlyOpenActions = null;
+let activeCard = null;
 
 async function loadMovies() {
+    const res = await fetch(`${BACKEND}/list_videos_x9a7b2`);
+    const data = await res.json();
 
-    const box =
-        document.getElementById("movies");
+    if (!data.ok) return;
 
-    box.innerHTML = "Loading...";
-
-    try {
-
-        const res = await fetch(
-            BACKEND + "/api/list_videos_x9a7b2"
-        );
-
-        const data = await res.json();
-
-        if (!data.ok) {
-            box.innerHTML = "Failed To Load Movies";
-            return;
-        }
-
-        MOVIE_CACHE = data.videos || [];
-
-        renderMovies(MOVIE_CACHE);
-
-    } catch (err) {
-
-        box.innerHTML = "Could Not Reach Server";
-
-        console.error(err);
-    }
+    MOVIE_CACHE = data.videos;
+    renderMovies(MOVIE_CACHE);
 }
 
 function renderMovies(list) {
-
-    const box =
-        document.getElementById("movies");
-
+    const box = document.getElementById("movies");
     box.innerHTML = "";
 
     list.forEach(v => {
+        const card = document.createElement("div");
+        card.className = "movie-card";
 
-        const movieDiv =
-            document.createElement("div");
+        const cover = v.cover
+            ? `<img class="movie-cover" src="${v.cover}">`
+            : `<div class="movie-fallback"><i class="fa-solid fa-film"></i></div>`;
 
-        movieDiv.className = "movie-card";
-
-        movieDiv.innerHTML = `
-
-            ${
-                v.cover
-                ? `
-                    <img
-                        src="${v.cover}"
-                        class="movie-cover"
-                    >
-                `
-                : `
-                    <div class="movie-fallback">
-                        <i class="fa-solid fa-film"></i>
-                    </div>
-                `
-            }
-
+        card.innerHTML = `
+            ${cover}
             <div class="movie-actions">
-
                 <div class="movie-top">
-
-                    <div class="movie-title">
-                        ${formatTitle(v.name)}
-                    </div>
-
-                    <div class="movie-size">
-                        ${v.humanSize}
-                    </div>
-
+                    <div class="movie-title">${v.name}</div>
+                    <div class="movie-size">${v.humanSize}</div>
                 </div>
 
                 <div class="movie-bottom">
-
                     <div class="movie-buttons">
-
-                        <button class="watch-btn">
-                            Watch
-                        </button>
-
-                        <button class="download-btn">
-                            Download
-                        </button>
-
+                        <button class="watch">Watch</button>
+                        <button class="download">Download</button>
                     </div>
-
-                    <div class="uploader">
-                        Uploaded By:
-                        ${v.uploadedBy || "Unknown"}
-                    </div>
-
                 </div>
-
             </div>
         `;
 
-        movieDiv.addEventListener("click", () => {
-
-            if (
-                currentlyOpenActions &&
-                currentlyOpenActions !== movieDiv
-            ) {
-                currentlyOpenActions.classList.remove("active");
+        card.addEventListener("click", () => {
+            if (activeCard && activeCard !== card) {
+                activeCard.classList.remove("active");
             }
 
-            movieDiv.classList.toggle("active");
-
-            currentlyOpenActions =
-                movieDiv.classList.contains("active")
-                ? movieDiv
-                : null;
+            card.classList.toggle("active");
+            activeCard = card.classList.contains("active") ? card : null;
         });
 
-        movieDiv.querySelector(".watch-btn")
-        .addEventListener("click", e => {
-
+        card.querySelector(".watch").onclick = (e) => {
             e.stopPropagation();
+            openMovie(v.name);
+        };
 
-            openWatchPanel(v.name);
-        });
-
-        movieDiv.querySelector(".download-btn")
-        .addEventListener("click", e => {
-
+        card.querySelector(".download").onclick = (e) => {
             e.stopPropagation();
+            window.open(`${BACKEND}/download/x9a7b2/${v.name}`);
+        };
 
-            window.open(
-                BACKEND +
-                "/download/x9a7b2/" +
-                encodeURIComponent(v.name),
-                "_blank"
-            );
-        });
-
-        box.appendChild(movieDiv);
+        box.appendChild(card);
     });
 }
 
-function formatTitle(name) {
+function openMovie(name) {
+    const video = document.getElementById("watchVideo");
 
-    return name
-        .replaceAll("_", " ")
-        .replaceAll("-", " ");
-}
+    document.getElementById("currentFile").innerText = name;
 
-function filterMovies() {
+    const url = `${BACKEND}/movies/x9a7b2/${name}`;
 
-    const term =
-        document.getElementById("searchInput")
-        .value
-        .toLowerCase();
+    video.src = url;
+    video.load();
 
-    const filtered =
-        MOVIE_CACHE.filter(movie =>
-            movie.name
-            .toLowerCase()
-            .includes(term)
-        );
+    document.getElementById("watchPanel").style.display = "flex";
 
-    renderMovies(filtered);
-}
-
-function openWatchPanel(name) {
-
-    const panel =
-        document.getElementById("watchPanel");
-
-    const player =
-        document.getElementById("watchVideo");
-
-    document.getElementById("currentFile")
-    .innerText =
-        "Currently Watching: " +
-        formatTitle(name);
-
-    player.src =
-        BACKEND +
-        "/movies/x9a7b2/" +
-        encodeURIComponent(name);
-
-    panel.style.display = "flex";
-
-    player.play();
+    video.play().catch(() => {});
 }
 
 function closeWatchPanel() {
+    const video = document.getElementById("watchVideo");
 
-    const panel =
-        document.getElementById("watchPanel");
+    video.pause();
+    video.src = "";
 
-    const player =
-        document.getElementById("watchVideo");
-
-    player.pause();
-
-    player.src = "";
-
-    panel.style.display = "none";
+    document.getElementById("watchPanel").style.display = "none";
 }
 
-document.getElementById("closeWatch")
-.addEventListener("click", closeWatchPanel);
+document.getElementById("searchInput").addEventListener("input", e => {
+    const term = e.target.value.toLowerCase();
 
-document.getElementById("searchInput")
-.addEventListener("input", filterMovies);
-
-document.addEventListener("keydown", e => {
-
-    const video =
-        document.getElementById("watchVideo");
-
-    const panel =
-        document.getElementById("watchPanel");
-
-    if (panel.style.display !== "flex") return;
-
-    switch (e.key.toLowerCase()) {
-
-        case "f":
-
-            if (!document.fullscreenElement) {
-                video.requestFullscreen();
-            } else {
-                document.exitFullscreen();
-            }
-
-            break;
-
-        case "m":
-
-            video.muted = !video.muted;
-
-            break;
-
-        case "arrowright":
-
-            video.currentTime += 5;
-
-            break;
-
-        case "arrowleft":
-
-            video.currentTime -= 5;
-
-            break;
-
-        case "arrowup":
-
-            video.volume =
-                Math.min(
-                    1,
-                    video.volume + 0.05
-                );
-
-            break;
-
-        case "arrowdown":
-
-            video.volume =
-                Math.max(
-                    0,
-                    video.volume - 0.05
-                );
-
-            break;
-    }
+    renderMovies(
+        MOVIE_CACHE.filter(m =>
+            m.name.toLowerCase().includes(term)
+        )
+    );
 });
 
 loadMovies();
