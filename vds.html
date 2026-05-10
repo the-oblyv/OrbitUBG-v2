@@ -20,11 +20,10 @@
 :root{
     --bg:#111;
     --panel:#1c1c1c;
-    --panel2:#232323;
+    --panel2:#242424;
     --text:#fff;
-    --muted:#b7b7b7;
+    --muted:#b3b3b3;
     --accent:#7c3aed;
-    --radius:18px;
 }
 
 *{
@@ -33,17 +32,18 @@
 
 body{
     margin:0;
-    font-family:Arial,sans-serif;
     background:var(--bg);
     color:var(--text);
-    height:100vh;
-    width:100vw;
+    font-family:Arial,sans-serif;
     overflow:hidden;
 }
 
-/* SIDEBAR SUPPORT */
+/* SIDEBAR */
 #main{
     margin-left:180px;
+    height:100vh;
+    display:flex;
+    flex-direction:column;
     transition:margin-left .25s ease;
 }
 
@@ -51,24 +51,25 @@ body{
     margin-left:60px;
 }
 
-/* MAIN VIEW */
+/* PAGE */
 #browserViewEl{
     display:flex;
     flex-direction:column;
     height:100vh;
     width:100%;
-    padding-top:25px;
+    overflow:hidden;
 }
 
 /* HERO */
 .hero{
-    padding:0 24px 18px;
+    padding:28px 24px 18px;
     flex-shrink:0;
 }
 
 .hero h1{
     margin:0;
     font-size:42px;
+    font-weight:bold;
 }
 
 .subtitle{
@@ -79,74 +80,65 @@ body{
 
 /* SEARCH */
 .search-bar{
-    padding:0 24px 24px;
-    display:flex;
-    justify-content:flex-start;
+    padding:0 24px 22px;
     flex-shrink:0;
 }
 
-.search-bar-inner{
+.search-inner{
     width:100%;
     max-width:520px;
+    background:var(--panel);
+    border-radius:14px;
     display:flex;
     align-items:center;
     gap:12px;
-    background:var(--panel);
-    border-radius:14px;
     padding:14px 16px;
 }
 
-.search-bar-inner i{
+.search-inner i{
     color:var(--muted);
 }
 
-.search-bar input{
+.search-inner input{
     width:100%;
     background:none;
     border:none;
     outline:none;
-    color:var(--text);
+    color:white;
     font-size:15px;
 }
 
-.search-bar input::placeholder{
+.search-inner input::placeholder{
     color:#888;
 }
 
-/* GRID */
+/* VIDEO GRID */
 #gridEl{
     flex:1;
     overflow-y:auto;
-    padding:0 24px 35px;
+    padding:0 24px 30px;
     display:grid;
-    grid-template-columns:repeat(auto-fill,minmax(290px,1fr));
-    gap:18px;
+
+    /* FIXED PROPORTIONS */
+    grid-template-columns:repeat(auto-fill,minmax(420px,1fr));
+
+    gap:22px;
     align-content:start;
-    min-height:0;
 }
 
 #gridEl::-webkit-scrollbar{
     width:8px;
 }
 
-#gridEl::-webkit-scrollbar-track{
-    background:transparent;
-}
-
 #gridEl::-webkit-scrollbar-thumb{
-    background:#262626;
+    background:#272727;
     border-radius:10px;
-}
-
-#gridEl::-webkit-scrollbar-thumb:hover{
-    background:#333;
 }
 
 /* CARD */
 .card{
+    width:100%;
     cursor:pointer;
-    display:flex;
-    flex-direction:column;
     transition:.2s;
 }
 
@@ -155,25 +147,24 @@ body{
 }
 
 .youtube-card{
-    width:100%;
     background:var(--panel);
-    border-radius:18px;
+    border-radius:20px;
     overflow:hidden;
     transition:.2s;
-    display:flex;
-    flex-direction:column;
+    width:100%;
 }
 
 .youtube-card:hover{
     background:#222;
 }
 
+/* THUMBNAIL */
 .thumbnail-container{
     width:100%;
     aspect-ratio:16/9;
-    position:relative;
     background:var(--panel2);
     overflow:hidden;
+    position:relative;
 }
 
 .thumbnail-container img{
@@ -185,30 +176,27 @@ body{
     display:block;
 }
 
+/* INFO */
 .video-info{
-    padding:14px;
-    display:flex;
-    flex-direction:column;
-    gap:5px;
+    padding:16px;
 }
 
 .card-name{
-    font-size:15px;
+    font-size:17px;
     font-weight:bold;
-    line-height:1.4;
+    line-height:1.45;
+    color:white;
+
     display:-webkit-box;
     -webkit-line-clamp:2;
     -webkit-box-orient:vertical;
     overflow:hidden;
-    color:var(--text);
 }
 
 .channel-name{
-    font-size:14px;
+    margin-top:8px;
     color:var(--muted);
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
+    font-size:14px;
 }
 
 /* LOADING */
@@ -224,9 +212,9 @@ body{
 }
 
 .spinner{
-    width:42px;
-    height:42px;
-    border:3px solid #2b2b2b;
+    width:46px;
+    height:46px;
+    border:3px solid #2d2d2d;
     border-top-color:var(--accent);
     border-radius:50%;
     animation:spin 1s linear infinite;
@@ -239,25 +227,23 @@ body{
 }
 
 .no-results-message{
+    display:none;
     grid-column:1/-1;
     text-align:center;
     padding:60px;
     color:var(--muted);
-    display:none;
+    font-size:18px;
 }
 
 /* PLAYER */
 #playbackOverlayEl{
     position:fixed;
-    top:0;
-    left:0;
-    width:100%;
-    height:100%;
-    background:#0c0c0c;
+    inset:0;
+    background:#0b0b0b;
+    z-index:99999;
     display:none;
     opacity:0;
-    transition:opacity .35s ease;
-    z-index:9999;
+    transition:opacity .3s ease;
     flex-direction:column;
 }
 
@@ -266,29 +252,30 @@ body{
 }
 
 .player-header{
+    height:70px;
     display:flex;
     align-items:center;
     gap:14px;
-    padding:16px 20px;
+    padding:0 20px;
     background:#111;
     border-bottom:1px solid #202020;
     flex-shrink:0;
 }
 
 #backBtnEl{
-    background:var(--panel);
-    border:none;
-    color:#fff;
     width:42px;
     height:42px;
+    border:none;
     border-radius:12px;
+    background:var(--panel);
+    color:white;
     cursor:pointer;
     font-size:17px;
     transition:.2s;
 }
 
 #backBtnEl:hover{
-    background:#252525;
+    background:#272727;
 }
 
 #nowPlayingEl{
@@ -302,30 +289,24 @@ body{
 
 #playerContainerEl{
     flex:1;
-    display:flex;
-    justify-content:center;
-    align-items:center;
     position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
     background:black;
-    min-height:0;
 }
 
 #playerContainerEl .plyr{
     width:100%;
     height:100%;
-    max-width:100%;
-    max-height:100%;
-    opacity:0;
-    transition:opacity .3s;
 }
 
-/* RIPPLE */
 #rippleLoaderEl{
     position:absolute;
-    display:none;
     top:50%;
     left:50%;
     transform:translate(-50%,-50%);
+    display:none;
 }
 
 #rippleLoaderEl.active{
@@ -345,21 +326,20 @@ body{
         transform:scale(.8);
         opacity:1;
     }
+
     100%{
         transform:scale(1.6);
         opacity:0;
     }
 }
 
-/* ERRORS */
 .player-error{
+    background:#1c1c1c;
     color:#ff7b7b;
-    text-align:center;
-    padding:30px;
-    background:#1b1b1b;
+    padding:24px;
     border-radius:18px;
-    margin:20px;
     max-width:600px;
+    text-align:center;
     line-height:1.5;
 }
 
@@ -368,7 +348,7 @@ body{
     --plyr-color-main:#7c3aed;
 }
 
-/* KEEP TOPBAR ABOVE PLAYER */
+/* KEEP ABOVE */
 .topbar,
 .menu{
     position:relative;
@@ -376,14 +356,17 @@ body{
 }
 
 /* MOBILE */
-@media(max-width:720px){
+@media(max-width:1000px){
 
-    #browserViewEl{
-        padding-top:18px;
+    #gridEl{
+        grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
     }
+}
+
+@media(max-width:700px){
 
     .hero{
-        padding:0 18px 18px;
+        padding:24px 18px 18px;
     }
 
     .hero h1{
@@ -399,8 +382,13 @@ body{
     }
 
     #gridEl{
-        padding:0 18px 25px;
+        padding:0 18px 24px;
         grid-template-columns:1fr;
+        gap:18px;
+    }
+
+    .card-name{
+        font-size:16px;
     }
 }
 </style>
@@ -420,13 +408,14 @@ body{
     </div>
 
     <div class="search-bar">
-        <div class="search-bar-inner">
+        <div class="search-inner">
             <i class="fa-solid fa-magnifying-glass"></i>
             <input type="text" id="searchInputEl" placeholder="Search videos...">
         </div>
     </div>
 
     <div id="gridEl">
+
         <div id="loadingSpinnerEl">
             <div class="spinner"></div>
         </div>
@@ -434,6 +423,7 @@ body{
         <div class="no-results-message" id="noResultsEl">
             No results found.
         </div>
+
     </div>
 
 </div>
@@ -441,19 +431,25 @@ body{
 </div>
 
 <div id="playbackOverlayEl">
+
     <div class="player-header">
         <button id="backBtnEl">
             <i class="fa-solid fa-arrow-left"></i>
         </button>
 
-        <span id="nowPlayingEl">Now Playing</span>
+        <span id="nowPlayingEl">
+            Now Playing
+        </span>
     </div>
 
     <div id="playerContainerEl">
+
         <div id="rippleLoaderEl">
             <div class="ripple"></div>
         </div>
+
     </div>
+
 </div>
 
 <header class="topbar" id="navMount"></header>
