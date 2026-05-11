@@ -10,64 +10,69 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!sidebar) return;
 
     sidebar.innerHTML = `
-        <div class="sidebar-inner">
+    <div class="sidebar-inner">
 
-            <div class="sidebar-top">
-                <img src="/orbit.svg" class="sidebar-logo">
-                <button id="sidebarToggle" class="sidebar-toggle">
-                    <i class="fa-solid fa-xmark"></i>
+        <div class="sidebar-top">
+            <img src="/orbit.svg" class="sidebar-logo">
+            <button id="sidebarToggle" class="sidebar-toggle">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="sidebar-nav">
+            <a href="/" class="sidebar-btn">
+                <i class="fa-solid fa-house"></i>
+                <span class="label">Home</span>
+            </a>
+
+            <a href="math.html" class="sidebar-btn">
+                <i class="fa-solid fa-gamepad"></i>
+                <span class="label">Gαmes</span>
+            </a>
+
+            <a href="literature.html" class="sidebar-btn">
+                <i class="fa-solid fa-robot"></i>
+                <span class="label">AI</span>
+            </a>
+
+            <div class="sidebar-dropdown">
+                <button class="sidebar-btn dropdown-btn" id="mediaDropdown">
+                    <span style="display:flex; align-items:center; gap:10px;">
+                        <i class="fa-solid fa-photo-film"></i>
+                        <span class="label">Media</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-down dropdown-icon"></i>
                 </button>
-            </div>
 
-            <div class="sidebar-nav">
-                <a href="/" class="sidebar-btn">
-                    <i class="fa-solid fa-house"></i>
-                    <span class="label">Home</span>
-                </a>
-
-                <a href="math.html" class="sidebar-btn">
-                    <i class="fa-solid fa-gamepad"></i>
-                    <span class="label">Gαmes</span>
-                </a>
-
-                <a href="literature.html" class="sidebar-btn">
-                    <i class="fa-solid fa-robot"></i>
-                    <span class="label">AI</span>
-                </a>
-
-                <div class="sidebar-dropdown">
-                    <button class="sidebar-btn dropdown-btn" id="mediaDropdown">
-                        <span style="display:flex; align-items:center; gap:10px;">
-                            <i class="fa-solid fa-photo-film"></i>
-                            <span class="label">Media</span>
-                        </span>
-                        <i class="fa-solid fa-chevron-down dropdown-icon"></i>
-                    </button>
-
-                    <div class="submenu">
-                        <a href="music.html" class="sidebar-btn sub-btn">
-                            <i class="fa-solid fa-music"></i>
-                            <span class="label">Music</span>
-                        </a>
-                    </div>
+                <div class="submenu">
+                    <a href="music.html" class="sidebar-btn sub-btn">
+                        <i class="fa-solid fa-music"></i>
+                        <span class="label">Music</span>
+                    </a>
+                    <!-- New Movies Link -->
+                    <a href="mvs.html" class="sidebar-btn sub-btn">
+                        <i class="fa-solid fa-film"></i>
+                        <span class="label">Movies</span>
+                    </a>
                 </div>
             </div>
-
-            <div class="sidebar-bottom">
-                <a href="partners.html" class="sidebar-btn">
-                    <i class="fa-solid fa-handshake"></i>
-                    <span class="label">Partners</span>
-                </a>
-
-                <a href="science.html" class="sidebar-btn">
-                    <i class="fa-solid fa-gear"></i>
-                    <span class="label">Settings</span>
-                </a>
-            </div>
-
         </div>
-    `;
 
+        <div class="sidebar-bottom">
+            <a href="partners.html" class="sidebar-btn">
+                <i class="fa-solid fa-handshake"></i>
+                <span class="label">Partners</span>
+            </a>
+
+            <a href="science.html" class="sidebar-btn">
+                <i class="fa-solid fa-gear"></i>
+                <span class="label">Settings</span>
+            </a>
+        </div>
+
+    </div>
+`;
+    
     const style = document.createElement("style");
     style.innerHTML = `
 #sidebar {
