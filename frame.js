@@ -2,7 +2,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!document.querySelector('link[href*="font-awesome"]')) {
         const fa = document.createElement("link");
         fa.rel = "stylesheet";
-        fa.href = "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css";
+        fa.href = "https://cloudflare.com";
         document.head.appendChild(fa);
     }
 
@@ -11,7 +11,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     sidebar.innerHTML = `
     <div class="sidebar-inner">
-
         <div class="sidebar-top">
             <img src="/orbit.svg" class="sidebar-logo">
             <button id="sidebarToggle" class="sidebar-toggle">
@@ -20,24 +19,24 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
 
         <div class="sidebar-nav">
-            <a href="/" class="sidebar-btn">
+            <a href="/" class="sidebar-btn" title="Home">
                 <i class="fa-solid fa-house"></i>
                 <span class="label">Home</span>
             </a>
 
-            <a href="math.html" class="sidebar-btn">
+            <a href="math.html" class="sidebar-btn" title="Games">
                 <i class="fa-solid fa-gamepad"></i>
                 <span class="label">Gαmes</span>
             </a>
 
-            <a href="literature.html" class="sidebar-btn">
+            <a href="literature.html" class="sidebar-btn" title="AI">
                 <i class="fa-solid fa-robot"></i>
                 <span class="label">AI</span>
             </a>
 
             <div class="sidebar-dropdown">
-                <button class="sidebar-btn dropdown-btn" id="mediaDropdown">
-                    <span style="display:flex; align-items:center; gap:10px;">
+                <button class="sidebar-btn dropdown-btn" id="mediaDropdown" title="Media">
+                    <span class="dropdown-label-group">
                         <i class="fa-solid fa-photo-film"></i>
                         <span class="label">Media</span>
                     </span>
@@ -45,12 +44,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 </button>
 
                 <div class="submenu">
-                    <a href="music.html" class="sidebar-btn sub-btn">
+                    <a href="music.html" class="sidebar-btn sub-btn" title="Music">
                         <i class="fa-solid fa-music"></i>
                         <span class="label">Music</span>
                     </a>
-                    <!-- New Movies Link -->
-                    <a href="mvs.html" class="sidebar-btn sub-btn">
+                    <a href="mvs.html" class="sidebar-btn sub-btn" title="Movies">
                         <i class="fa-solid fa-film"></i>
                         <span class="label">Movies</span>
                     </a>
@@ -59,20 +57,19 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
 
         <div class="sidebar-bottom">
-            <a href="partners.html" class="sidebar-btn">
+            <a href="partners.html" class="sidebar-btn" title="Partners">
                 <i class="fa-solid fa-handshake"></i>
                 <span class="label">Partners</span>
             </a>
 
-            <a href="science.html" class="sidebar-btn">
+            <a href="science.html" class="sidebar-btn" title="Settings">
                 <i class="fa-solid fa-gear"></i>
                 <span class="label">Settings</span>
             </a>
         </div>
-
     </div>
 `;
-    
+
     const style = document.createElement("style");
     style.innerHTML = `
 #sidebar {
@@ -99,7 +96,6 @@ document.addEventListener("DOMContentLoaded", () => {
     box-sizing: border-box;
 }
 
-/* TOP */
 .sidebar-top {
     position: relative;
     display: flex;
@@ -108,7 +104,6 @@ document.addEventListener("DOMContentLoaded", () => {
     margin-bottom: 20px;
 }
 
-/* LOGO */
 .sidebar-logo {
     width: 70px;
     height: 70px;
@@ -121,7 +116,6 @@ document.addEventListener("DOMContentLoaded", () => {
     height: 40px;
 }
 
-/* TOGGLE */
 .sidebar-toggle {
     position: absolute;
     top: -6px;
@@ -134,33 +128,39 @@ document.addEventListener("DOMContentLoaded", () => {
     cursor: pointer;
 }
 
-/* NAV */
-.sidebar-nav,
-.sidebar-bottom {
+.sidebar-nav, .sidebar-bottom {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px; /* Tighter gap to save vertical space */
 }
 
 .sidebar-bottom {
     margin-top: auto;
 }
 
-/* BUTTONS */
 .sidebar-btn {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 8px 10px;
+    padding: 0 10px;
     border-radius: 10px;
     background: #1c1c1c;
     color: #fff;
     text-decoration: none;
     transition: all 0.25s ease;
+    
+    height: 36px; 
     min-height: 36px;
-    box-shadow: none !important;
-    outline: none !important;
+    box-sizing: border-box;
+    
     border: none !important;
+    outline: none !important;
+    cursor: pointer;
+}
+
+.sidebar-btn i {
+    width: 20px;
+    text-align: center;
 }
 
 .sidebar-btn:hover {
@@ -168,7 +168,6 @@ document.addEventListener("DOMContentLoaded", () => {
     transform: translateX(3px);
 }
 
-/* LABEL */
 .label {
     white-space: nowrap;
     transition: opacity 0.2s ease, transform 0.2s ease;
@@ -176,18 +175,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
 #sidebar.collapsed .sidebar-btn {
     justify-content: center;
-    padding: 8px 0;
+    padding: 0;
     gap: 0;
 }
 
 #sidebar.collapsed .label {
     opacity: 0;
-    transform: translateX(-6px);
-    pointer-events: none;
     width: 0;
+    display: none;
 }
 
-/* DROPDOWN */
 .sidebar-dropdown {
     display: flex;
     flex-direction: column;
@@ -195,17 +192,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
 .dropdown-btn {
     justify-content: space-between;
-    cursor: pointer;
-    background: #1c1c1c;
-    box-shadow: none !important;
 }
 
-.dropdown-btn:focus {
-    outline: none !important;
-    box-shadow: none !important;
+.dropdown-label-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 
 .dropdown-icon {
+    font-size: 0.8rem;
     transition: transform 0.2s ease;
 }
 
@@ -213,35 +209,28 @@ document.addEventListener("DOMContentLoaded", () => {
     transform: rotate(180deg);
 }
 
-/* SUBMENU (REMOVED GREY SHADOW COMPLETELY) */
 .submenu {
     display: none;
     flex-direction: column;
-    margin-left: 10px;
-    margin-top: 5px;
-    gap: 6px;
-    background: transparent;
-    box-shadow: none !important;
-    filter: none !important;
+    margin-left: 12px;
+    margin-top: 4px;
+    gap: 4px;
 }
 
 .sidebar-dropdown.open .submenu {
     display: flex;
 }
 
-/* SUB BUTTONS */
+#sidebar.collapsed .submenu {
+    display: none !important;
+}
+
 .sub-btn {
-    padding: 7px 10px;
-    background: #1c1c1c;
-    border-radius: 8px;
-    box-shadow: none !important;
+    height: 32px;
+    min-height: 32px;
+    font-size: 0.9rem;
 }
 
-.sub-btn:hover {
-    background: #222;
-}
-
-/* MAIN SHIFT */
 #main {
     margin-left: 180px;
     transition: margin-left 0.25s ease;
@@ -255,6 +244,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const toggleBtn = document.getElementById("sidebarToggle");
     const icon = toggleBtn.querySelector("i");
+    const mediaDropdown = document.getElementById("mediaDropdown");
+    const dropdownWrapper = mediaDropdown.closest(".sidebar-dropdown");
 
     let collapsed = false;
 
@@ -263,18 +254,19 @@ document.addEventListener("DOMContentLoaded", () => {
         sidebar.classList.toggle("collapsed", collapsed);
 
         if (collapsed) {
-            icon.classList.remove("fa-xmark");
-            icon.classList.add("fa-bars");
+            icon.classList.replace("fa-xmark", "fa-bars");
+            dropdownWrapper.classList.remove("open"); 
         } else {
-            icon.classList.remove("fa-bars");
-            icon.classList.add("fa-xmark");
+            icon.classList.replace("fa-bars", "fa-xmark");
         }
     });
 
-    const mediaDropdown = document.getElementById("mediaDropdown");
-    const dropdownWrapper = mediaDropdown.closest(".sidebar-dropdown");
-
     mediaDropdown.addEventListener("click", () => {
+        if (collapsed) {
+            collapsed = false;
+            sidebar.classList.remove("collapsed");
+            icon.classList.replace("fa-bars", "fa-xmark");
+        }
         dropdownWrapper.classList.toggle("open");
     });
 });
