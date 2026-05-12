@@ -723,6 +723,7 @@ async function searchSongs() {
   results.innerHTML = `<div class="loading-state"><div class="spinner"></div>Searching…</div>`;
   try {
     const res  = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+    if (!res.ok) throw new Error(`API returned ${res.status}`);
     const data = await res.json();
     results.innerHTML = '';
     if (!data.data?.length) {
@@ -731,8 +732,8 @@ async function searchSongs() {
     }
     document.getElementById('loadMoreBtn')?.remove();
     data.data.forEach(t => renderDeezerCard(t, results));
-  } catch {
-    results.innerHTML = '<div class="loading-state">Error loading songs.</div>';
+  } catch (err) {
+    results.innerHTML = '<div class="loading-state">Error loading songs: ' + err.message + '</div>';
   }
 }
 function renderDeezerCard(t, container) {
@@ -767,6 +768,9 @@ async function renderArtistPage(id) {
       fetch(`/api/artist/${id}/albums`),
       fetch(`/api/artist/${id}/top`)
     ]);
+    if (!aRes.ok) throw new Error(`Artist fetch failed: ${aRes.status}`);
+    if (!albRes.ok) throw new Error(`Albums fetch failed: ${albRes.status}`);
+    if (!trRes.ok) throw new Error(`Tracks fetch failed: ${trRes.status}`);
     const artist = await aRes.json();
     const albums = await albRes.json();
     const tracks = await trRes.json();
@@ -811,8 +815,8 @@ async function renderArtistPage(id) {
       div.onclick = () => pushDetail(() => renderAlbumPage(album.id));
       aGrid.appendChild(div);
     });
-  } catch {
-    page.innerHTML = '<div class="loading-state">Error loading artist.</div>';
+  } catch (err) {
+    page.innerHTML = '<div class="loading-state">Error loading artist: ' + err.message + '</div>';
   }
 }
 async function renderAlbumPage(id) {
@@ -820,6 +824,7 @@ async function renderAlbumPage(id) {
   page.innerHTML = `<div class="loading-state"><div class="spinner"></div>Loading album…</div>`;
   try {
     const res   = await fetch(`/api/album/${id}`);
+    if (!res.ok) throw new Error(`Album fetch failed: ${res.status}`);
     const album = await res.json();
     page.innerHTML = `
       <button class="back-btn" onclick="goBack()"><i class="fa-solid fa-arrow-left"></i> Back</button>
@@ -852,8 +857,8 @@ async function renderAlbumPage(id) {
       list.appendChild(div);
     });
 
-  } catch {
-    page.innerHTML = '<div class="loading-state">Error loading album.</div>';
+  } catch (err) {
+    page.innerHTML = '<div class="loading-state">Error loading album: ' + err.message + '</div>';
   }
 }
 async function renderSongPage(id) {
@@ -861,6 +866,7 @@ async function renderSongPage(id) {
   page.innerHTML = `<div class="loading-state"><div class="spinner"></div>Loading song…</div>`;
   try {
     const res   = await fetch(`/api/track/${id}`);
+    if (!res.ok) throw new Error(`Track fetch failed: ${res.status}`);
     const track = await res.json();
     page.innerHTML = `
       <button class="back-btn" onclick="goBack()"><i class="fa-solid fa-arrow-left"></i> Back</button>
@@ -880,8 +886,8 @@ async function renderSongPage(id) {
         </div>
       </div>
     `;
-  } catch {
-    page.innerHTML = '<div class="loading-state">Error loading song.</div>';
+  } catch (err) {
+    page.innerHTML = '<div class="loading-state">Error loading song: ' + err.message + '</div>';
   }
 }
 function loadArtist(id) { pushDetail(() => renderArtistPage(id)); }
