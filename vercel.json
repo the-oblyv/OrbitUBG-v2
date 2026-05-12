@@ -1,0 +1,9 @@
+{
+  "buildCommand": "npm run build || echo 'No build needed'",
+  "outputDirectory": "public",
+  "functions": {
+    "api/**.js": {
+      "runtime": "nodejs20.x"
+    }
+  }
+}
