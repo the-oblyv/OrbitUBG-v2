@@ -46,7 +46,7 @@ export default async function handler(req, res) {
     const response = await deezerFetch(`${DEEZER_API}/artist/${id}/albums`);
     const data = await response.text();
     res.setHeader('Content-Type', 'application/json');
-    res.status(200).send(data);
+    res.status(200).end(data);
   } catch (error) {
     console.error('[albums.js]', error.message);
     res.status(500).json({ error: error.message || "Failed to fetch albums" });
