@@ -1,8 +1,0 @@
-{
-  "buildCommand": "npm run build || echo 'No build needed'",
-  "functions": {
-    "api/**.js": {
-      "runtime": "nodejs20.x"
-    }
-  }
-}
