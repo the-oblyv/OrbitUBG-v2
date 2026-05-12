@@ -1,7 +1,36 @@
+const DEEZER_API = 'https://api.deezer.com';
+const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+
+async function deezerFetch(url, retries = 3) {
+  for (let i = 0; i < retries; i++) {
+    try {
+      const response = await fetch(url, {
+        headers: {
+          'User-Agent': USER_AGENT,
+          'Accept': 'application/json'
+        }
+      });
+      
+      if (!response.ok) {
+        if (response.status === 429 && i < retries - 1) {
+          await new Promise(r => setTimeout(r, 1000 * (i + 1)));
+          continue;
+        }
+        throw new Error(`Deezer API returned ${response.status}`);
+      }
+      
+      return response;
+    } catch (err) {
+      if (i === retries - 1) throw err;
+      await new Promise(r => setTimeout(r, 500));
+    }
+  }
+}
+
 export default async function handler(req, res) {
-  // Enable CORS
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
@@ -14,11 +43,12 @@ export default async function handler(req, res) {
   }
 
   try {
-    const response = await fetch(`https://api.deezer.com/artist/${id}`);
+    const response = await deezerFetch(`${DEEZER_API}/artist/${id}`);
     const data = await response.text();
     res.setHeader('Content-Type', 'application/json');
     res.status(200).send(data);
   } catch (error) {
-    res.status(500).json({ error: "Failed to fetch artist" });
+    console.error('[artist.js]', error.message);
+    res.status(500).json({ error: error.message || "Failed to fetch artist" });
   }
 }
