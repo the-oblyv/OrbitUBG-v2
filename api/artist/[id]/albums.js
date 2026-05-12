@@ -7,7 +7,10 @@ async function deezerFetch(url, retries = 3) {
       const response = await fetch(url, {
         headers: {
           'User-Agent': USER_AGENT,
-          'Accept': 'application/json'
+          'Accept': 'application/json, text/plain, */*',
+          'Accept-Language': 'en-US,en;q=0.9',
+          'Referer': 'https://www.deezer.com/',
+          'Origin': 'https://www.deezer.com'
         }
       });
       
