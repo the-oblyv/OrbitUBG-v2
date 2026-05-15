@@ -1,0 +1,18 @@
+{
+  "name": "orbitubg-v2",
+  "version": "1.0.0",
+  "description": "OrbitUBG v2 - Game aggregator with AI chat",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5"
+  },
+  "engines": {
+    "node": "18.x"
+  }
+}
