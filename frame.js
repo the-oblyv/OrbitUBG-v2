@@ -34,6 +34,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 <span class="label">AI</span>
             </a>
 
+            <a href="prx.html" class="sidebar-btn" title="Proxy">
+                <i class="fa-solid fa-globe"></i>
+                <span class="label">Proxy</span>
+            </a>
+
             <div class="sidebar-dropdown">
                 <button class="sidebar-btn dropdown-btn" id="mediaDropdown" title="Media">
                     <span class="dropdown-label-group">
