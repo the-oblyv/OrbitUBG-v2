@@ -34,7 +34,7 @@ app.get('/prx*', async (req, res) => {
 
     for (const [name, value] of proxyResponse.headers.entries()) {
       const lowerName = name.toLowerCase();
-      if (['content-security-policy', 'content-security-policy-report-only', 'x-frame-options', 'set-cookie', 'set-cookie2'].includes(lowerName)) {
+      if (['content-security-policy', 'content-security-policy-report-only', 'x-frame-options', 'set-cookie', 'set-cookie2', 'content-encoding', 'content-length', 'transfer-encoding', 'connection'].includes(lowerName)) {
         continue;
       }
       if (lowerName === 'location' && value) {
