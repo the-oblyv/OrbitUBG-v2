@@ -16,6 +16,54 @@ app.use(express.json());
 // Serve static files
 app.use(express.static(__dirname));
 
+// Reverse proxy for Fastly content
+app.get('/prx*', async (req, res) => {
+  const proxyBase = 'https://sj.global.ssl.fastly.net';
+  const proxyPath = req.originalUrl.replace(/^\/prx/, '') || '/';
+  const targetUrl = new URL(proxyPath, proxyBase);
+
+  try {
+    const proxyResponse = await fetch(targetUrl, {
+      headers: {
+        accept: req.headers.accept || '*/*',
+        'user-agent': req.headers['user-agent'] || 'OrbitUBG Proxy',
+      },
+    });
+
+    const contentType = proxyResponse.headers.get('content-type') || '';
+
+    for (const [name, value] of proxyResponse.headers.entries()) {
+      const lowerName = name.toLowerCase();
+      if (['content-security-policy', 'content-security-policy-report-only', 'x-frame-options', 'set-cookie', 'set-cookie2'].includes(lowerName)) {
+        continue;
+      }
+      if (lowerName === 'location' && value) {
+        res.setHeader('location', value.replace(proxyBase, '/prx'));
+        continue;
+      }
+      res.setHeader(name, value);
+    }
+
+    res.status(proxyResponse.status);
+
+    if (contentType.includes('text/html')) {
+      let html = await proxyResponse.text();
+      html = html
+        .replaceAll('https://sj.global.ssl.fastly.net/', '/prx/')
+        .replaceAll('https://sj.global.ssl.fastly.net', '/prx')
+        .replaceAll('//sj.global.ssl.fastly.net/', '/prx/')
+        .replaceAll('//sj.global.ssl.fastly.net', '/prx');
+      return res.send(html);
+    }
+
+    const body = await proxyResponse.arrayBuffer();
+    return res.send(Buffer.from(body));
+  } catch (error) {
+    console.error('Proxy error:', error);
+    return res.status(502).send('Bad gateway');
+  }
+});
+
 // API endpoint for AI chat
 app.post('/api/ai', async (req, res) => {
   try {
