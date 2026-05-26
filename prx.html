@@ -49,15 +49,7 @@
 
   <script>
     const frame = document.getElementById("frame");
-    
-    fetch("/api/prx.js")
-      .then(response => response.text())
-      .then(htmlContent => {
-        frame.srcdoc = htmlContent;
-      })
-      .catch(err => {
-        console.error("Failed to load proxied content:", err);
-      });
+    frame.src = "https://sj.global.ssl.fastly.net/";
   </script>
 
   <script src="frame.js"></script>
