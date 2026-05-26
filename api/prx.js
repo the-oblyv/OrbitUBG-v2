@@ -4,6 +4,10 @@ const https = require('https');
 const TARGET_HOST = 'sj.global.ssl.fastly.net';
 
 const server = http.createServer((req, res) => {
+    if (req.url.startsWith('/api/prx.js')) {
+        req.url = req.url.replace('/api/prx.js', '/'); 
+    }
+
     const options = {
         hostname: TARGET_HOST,
         port: 443,
@@ -16,7 +20,14 @@ const server = http.createServer((req, res) => {
     };
 
     const proxyReq = https.request(options, (proxyRes) => {
-        res.writeHead(proxyRes.statusCode, proxyRes.headers);
+        const headers = { ...proxyRes.headers };
+
+        delete headers['content-security-policy'];
+        delete headers['x-frame-options'];
+        
+        delete headers['content-length']; 
+
+        res.writeHead(proxyRes.statusCode, headers);
         proxyRes.pipe(res, { end: true });
     });
 
