@@ -38,7 +38,15 @@ app.get('/prx*', async (req, res) => {
         continue;
       }
       if (lowerName === 'location' && value) {
-        res.setHeader('location', value.replace(proxyBase, '/prx'));
+        let locationValue = value;
+
+        if (locationValue.startsWith(proxyBase)) {
+          locationValue = locationValue.replace(proxyBase, '/prx');
+        } else if (locationValue.startsWith('/')) {
+          locationValue = `/prx${locationValue}`;
+        }
+
+        res.setHeader('location', locationValue);
         continue;
       }
       res.setHeader(name, value);
@@ -48,11 +56,22 @@ app.get('/prx*', async (req, res) => {
 
     if (contentType.includes('text/html')) {
       let html = await proxyResponse.text();
+
+      const proxyHost = '/prx';
       html = html
-        .replaceAll('https://sj.global.ssl.fastly.net/', '/prx/')
-        .replaceAll('https://sj.global.ssl.fastly.net', '/prx')
-        .replaceAll('//sj.global.ssl.fastly.net/', '/prx/')
-        .replaceAll('//sj.global.ssl.fastly.net', '/prx');
+        .replaceAll('https://sj.global.ssl.fastly.net/', `${proxyHost}/`)
+        .replaceAll('https://sj.global.ssl.fastly.net', proxyHost)
+        .replaceAll('//sj.global.ssl.fastly.net/', `${proxyHost}/`)
+        .replaceAll('//sj.global.ssl.fastly.net', proxyHost)
+        .replace(/(href|src|action|content|data-src|data-href|poster)=(["'])\/(?!prx\/)([^"']*)\2/gi, `$1=$2${proxyHost}/$3$2`)
+        .replace(/url\(\s*(["']?)\/(?!prx\/)([^\)"']*)\1\s*\)/gi, `url($1${proxyHost}/$2$1)`);
+
+      if (!/<base\s[^>]*href\s*=/.test(html)) {
+        html = html.replace(/<head([^>]*)>/i, `<head$1><base href="${proxyHost}/">`);
+      } else {
+        html = html.replace(/<base\s+([^>]*href\s*=\s*['"])([^'">]*)(['"][^>]*)>/i, `<base $1${proxyHost}/$3>`);
+      }
+
       return res.send(html);
     }
 
