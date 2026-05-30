@@ -2,6 +2,7 @@ import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import cors from 'cors';
+import { createProxyMiddleware } from 'http-proxy-middleware';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -9,11 +10,28 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// 1. Fastly Proxy Middleware Config
+const fastlyProxy = createProxyMiddleware({
+  target: 'https://fastly.net',
+  changeOrigin: true,
+  pathRewrite: {
+    '^/proxy': '', // Removes /proxy from the URL before sending to Fastly
+  },
+  on: {
+    proxyReq: (proxyReq) => {
+      proxyReq.setHeader('Host', 'sj.global.ssl.fastly.net');
+    }
+  }
+});
+
+// 2. Proxy routing (Must sit BEFORE express.json())
+app.use('/proxy', fastlyProxy);
+
 // Middleware
 app.use(cors());
 app.use(express.json());
 
-// Serve static files
+// Serve static assets (This automatically serves prx.html when you visit /prx.html)
 app.use(express.static(__dirname));
 
 // API endpoint for AI chat
@@ -27,7 +45,7 @@ app.post('/api/ai', async (req, res) => {
       });
     }
 
-    const response = await fetch("https://api.mistral.ai/v1/chat/completions", {
+    const response = await fetch("https://mistral.ai", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
