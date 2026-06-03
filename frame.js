@@ -2,7 +2,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!document.querySelector('link[href*="font-awesome"]')) {
         const fa = document.createElement("link");
         fa.rel = "stylesheet";
-        fa.href = "https://cloudflare.com";
+        fa.href = "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css";
         document.head.appendChild(fa);
     }
 
@@ -32,6 +32,11 @@ document.addEventListener("DOMContentLoaded", () => {
             <a href="literature.html" class="sidebar-btn" title="AI">
                 <i class="fa-solid fa-robot"></i>
                 <span class="label">AI</span>
+            </a>
+
+            <a href="cht.html" class="sidebar-btn" title="Chat">
+                <i class="fas fa-comment-alt"></i>
+                <span class="label">Chat</span>
             </a>
 
             <a href="prx.html" class="sidebar-btn" title="Proxy">
