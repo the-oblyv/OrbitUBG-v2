@@ -12,14 +12,14 @@ const PORT = process.env.PORT || 3000;
 
 // 1. Fastly Proxy Middleware Config
 const fastlyProxy = createProxyMiddleware({
-  target: 'https://codehs.me',
+  target: 'https://fastly.net',
   changeOrigin: true,
   pathRewrite: {
     '^/proxy': '', // Removes /proxy from the URL before sending to Fastly
   },
   on: {
     proxyReq: (proxyReq) => {
-      proxyReq.setHeader('Host', 'proxy-1-19722515.codehs.me/index.html');
+      proxyReq.setHeader('Host', 'sj.global.ssl.fastly.net');
     }
   }
 });
