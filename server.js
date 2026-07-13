@@ -12,14 +12,14 @@ const PORT = process.env.PORT || 3000;
 
 // 1. Fastly Proxy Middleware Config
 const fastlyProxy = createProxyMiddleware({
-  target: 'https://fastly.net',
+  target: 'https://bloxcraft.win',
   changeOrigin: true,
   pathRewrite: {
     '^/proxy': '', // Removes /proxy from the URL before sending to Fastly
   },
   on: {
     proxyReq: (proxyReq) => {
-      proxyReq.setHeader('Host', 'sj.global.ssl.fastly.net');
+      proxyReq.setHeader('Host', 'bloxcraft.win/apps/dominum-browser/index.html');
     }
   }
 });
