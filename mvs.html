@@ -1,351 +1,43 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Movies | OrbitUBG v2</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<link rel="icon" href="/orbit.svg">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
-<style>
-body {
-    font-family: Arial, sans-serif;
-    background: #111;
-    color: #fff;
-    margin: 0;
-}
-
-#main {
-    margin-left: 180px;
-    padding: 20px;
-    transition: margin-left 0.2s ease;
-}
-
-#sidebar.collapsed ~ #main {
-    margin-left: 60px;
-}
-
-.hero {
-    text-align: center;
-    margin-top: 50px;
-}
-
-.hero h1 {
-    font-size: 48px;
-    margin-bottom: 10px;
-}
-
-.subtitle {
-    font-size: 20px;
-    margin-bottom: 20px;
-    color: #ccc;
-}
-
-.search-bar {
-    width: 100%;
-    max-width: 420px;
-    margin: 0 auto 40px auto;
-    display: flex;
-    align-items: center;
-    background: #1c1c1c;
-    border-radius: 12px;
-    padding: 10px 15px;
-    gap: 10px;
-}
-
-.search-bar input {
-    width: 100%;
-    background: transparent;
-    border: none;
-    outline: none;
-    color: #fff;
-}
-
-#movies {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 20px;
-}
-
-.movie-card {
-    width: 200px;
-    height: 300px;
-    border-radius: 12px;
-    overflow: hidden;
-    position: relative;
-    cursor: pointer;
-    background: #1a1a1a;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-}
-
-.movie-card:hover {
-    transform: scale(1.03);
-}
-
-.movie-cover {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.movie-fallback {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 50px;
-    color: #666;
-    background: #181818;
-}
-
-.movie-actions {
-    position: absolute;
-    inset: 0;
-    background: rgba(0,0,0,0.85);
-    opacity: 0;
-    pointer-events: none;
-    transition: 0.2s;
-}
-
-.movie-card.active .movie-actions {
-    opacity: 1;
-    pointer-events: auto;
-}
-
-.movie-top {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    padding: 10px;
-    background: rgba(0,0,0,0.8);
-}
-
-.movie-title {
-    font-size: 14px;
-    font-weight: bold;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.movie-size {
-    font-size: 12px;
-    color: #bbb;
-}
-
-.movie-bottom {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    padding: 10px;
-    background: rgba(0,0,0,0.8);
-}
-
-.movie-buttons {
-    display: flex;
-    gap: 8px;
-}
-
-.movie-buttons button {
-    flex: 1;
-    border: none;
-    border-radius: 10px;
-    height: 38px;
-    background: #7c3aed;
-    color: white;
-    cursor: pointer;
-}
-
-.movie-buttons button:hover {
-    opacity: 0.9;
-}
-
-#watchPanel {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.95);
-    z-index: 9999;
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-}
-
-#watchVideo {
-    width: 90%;
-    max-width: 1200px;
-    border-radius: 12px;
-}
-
-#watchTop {
-    width: 90%;
-    max-width: 1200px;
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 10px;
-}
-
-#currentFile {
-    font-size: 18px;
-}
-
-#closeBtn {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    border: none;
-    background: #222;
-    color: white;
-    cursor: pointer;
-}
-</style>
-</head>
-
-<body>
-
-<div id="sidebar"></div>
-
-<div id="main">
-    <div class="hero">
-        <h1>Movies</h1>
-
-        <div class="search-bar">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            <input id="searchInput" placeholder="Search movies...">
-        </div>
-
-        <div id="movies"></div>
-    </div>
-</div>
-
-<div id="watchPanel">
-    <div id="watchTop">
-        <div id="currentFile"></div>
-        <button id="closeBtn"><i class="fa-solid fa-xmark"></i></button>
-    </div>
-
-    <video id="watchVideo" controls></video>
-</div>
-
-<script>
-const API = "https://api.infinitecampus.xyz/api";
-const MEDIA = "https://api.infinitecampus.xyz";
-
-let MOVIE_CACHE = [];
-let activeCard = null;
-
-async function loadMovies() {
-    const box = document.getElementById("movies");
-
-    box.innerHTML = "Loading...";
-
-    const res = await fetch(`${API}/list_videos_x9a7b2`);
-    const data = await res.json();
-
-    if (!data.ok) {
-        box.innerHTML = "Failed to load movies";
-        return;
+  <meta charset="UTF-8" />
+  <title>Movies | OrbitUBG v2</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="icon" href="/orbit.svg">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #fff;
+      margin: 0;
+      min-height: 100vh;
     }
-
-    MOVIE_CACHE = data.videos || [];
-    renderMovies(MOVIE_CACHE);
-}
-
-function renderMovies(list) {
-    const box = document.getElementById("movies");
-    box.innerHTML = "";
-
-    list.forEach(v => {
-
-        const card = document.createElement("div");
-        card.className = "movie-card";
-
-        const cover = v.cover
-            ? `<img class="movie-cover" src="${v.cover}">`
-            : `<div class="movie-fallback"><i class="fa-solid fa-film"></i></div>`;
-
-        card.innerHTML = `
-            ${cover}
-            <div class="movie-actions">
-                <div class="movie-top">
-                    <div class="movie-title">${v.name}</div>
-                    <div class="movie-size">${v.humanSize}</div>
-                </div>
-
-                <div class="movie-bottom">
-                    <div class="movie-buttons">
-                        <button class="watch">Watch</button>
-                        <button class="download">Download</button>
-                    </div>
-                </div>
-            </div>
-        `;
-
-        card.addEventListener("click", () => {
-            if (activeCard && activeCard !== card) {
-                activeCard.classList.remove("active");
-            }
-            card.classList.toggle("active");
-            activeCard = card.classList.contains("active") ? card : null;
-        });
-
-        card.querySelector(".watch").onclick = (e) => {
-            e.stopPropagation();
-            openMovie(v.name);
-        };
-
-        card.querySelector(".download").onclick = (e) => {
-            e.stopPropagation();
-            window.open(`${MEDIA}/download/x9a7b2/${v.name}`);
-        };
-
-        box.appendChild(card);
-    });
-}
-
-function openMovie(name) {
-    const video = document.getElementById("watchVideo");
-    const panel = document.getElementById("watchPanel");
-
-    document.getElementById("currentFile").innerText = name;
-
-    const url = `${MEDIA}/movies/x9a7b2/${name}`;
-
-    video.pause();
-    video.src = url;
-    video.load();
-
-    panel.style.display = "flex";
-
-    video.play().catch(() => {});
-}
-
-function closeMovie() {
-    const video = document.getElementById("watchVideo");
-    video.pause();
-    video.src = "";
-    document.getElementById("watchPanel").style.display = "none";
-}
-
-document.getElementById("closeBtn").onclick = closeMovie;
-
-document.getElementById("searchInput").addEventListener("input", e => {
-    const term = e.target.value.toLowerCase();
-    renderMovies(MOVIE_CACHE.filter(m =>
-        m.name.toLowerCase().includes(term)
-    ));
-});
-
-loadMovies();
-</script>
-
-<script src="frame.js"></script>
-<script src="script.js"></script>
-
+    #main {
+      margin-left: 180px;
+      padding: 0;
+      transition: margin-left 0.2s ease;
+      min-height: 100vh;
+    }
+    #sidebar.collapsed ~ #main {
+      margin-left: 60px;
+    }
+    iframe {
+      width: 100%;
+      height: 100vh;
+      border: none;
+      background: #000;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div id="sidebar"></div>
+  <div id="main">
+    <iframe id="frame" src="https://ll.env.pm/embed.html#https://braflix.help/home"></iframe>
+  </div>
+  <script src="frame.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
