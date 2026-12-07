@@ -1,69 +1,43 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <title>Chat | OrbitUBG v2</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="icon" href="/orbit.svg">
-
   <style>
-    html, body {
-      height: 100%;
-      margin: 0;
-      padding: 0;
-      overflow: hidden; 
-    }
-
     body {
       font-family: Arial, sans-serif;
       background: #111;
       color: #fff;
+      margin: 0;
+      min-height: 100vh;
     }
-
     #main {
       margin-left: 180px;
-      height: 100vh; 
-      box-sizing: border-box;
+      padding: 0;
       transition: margin-left 0.2s ease;
+      min-height: 100vh;
     }
-
     #sidebar.collapsed ~ #main {
       margin-left: 60px;
     }
-
-    .chat-container {
+    iframe {
       width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    widgetbot {
-      width: 100% !important;
-      height: 100% !important;
-      display: block;
+      height: 100vh;
       border: none;
+      background: #000;
+      display: block;
     }
   </style>
 </head>
-
 <body>
-
   <div id="sidebar"></div>
-
   <div id="main">
-    <div class="chat-container">
-      <widgetbot 
-        server="1424081404458700862" 
-        channel="1511553830486151258">
-      </widgetbot>
-    </div>
+    <iframe id="frame" src="https://ll.env.pm/embed.html#https://app.cinny.in"></iframe>
   </div>
-
   <script src="frame.js"></script>
   <script src="script.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@widgetbot/html-embed"></script>
-
 </body>
 </html>
